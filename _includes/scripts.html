@@ -25,8 +25,8 @@
     pre.textContent = code.textContent;
     (code.closest('div.language-mermaid') || code.closest('pre')).replaceWith(pre);
   });
-  mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
-  await document.fonts.ready; // 웹폰트 로드 전에 글자 폭을 재면 상자보다 글자가 길어져 잘린다
+  // 기본 줄바꿈 폭(200px)보다 긴 한 단어(@TransactionalEventListener 등)는 상자 밖으로 잘린다
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral', flowchart: { wrappingWidth: 400 } });
   await mermaid.run({ querySelector: 'pre.mermaid' });
 </script>
 {% endif %}
