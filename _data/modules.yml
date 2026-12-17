@@ -14,3 +14,7 @@
   start: "2026-11-17"
   end: "2026-12-11"
   color: "#ba68c8"
+- name: MODULE 4
+  start: "2026-12-14"
+  end: "2027-01-14"
+  color: "#7c4dff"

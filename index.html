@@ -42,6 +42,72 @@ title: 양다연 학습 BLOG
   #bootcamp-progress-bar { height:100%; width:0%; background:#d97757; transition:width .6s; }
   #bootcamp-progress-text { margin:10px 0 0; font-size:13px; color:#555; }
 
+  .calendar { padding-bottom:70px; }
+  .cal-wrap { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:28px; align-items:start; }
+  .cal-box { border:1px solid #555; border-radius:12px; background:#fff; padding:16px; font-size:14px; }
+  .cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .cal-head strong { font-size:16px; letter-spacing:-0.02em; }
+  .cal-head button {
+    width:32px; height:32px; border:1px solid #111; border-radius:999px; background:#fff;
+    font:inherit; font-size:16px; line-height:1; cursor:pointer;
+  }
+  .cal-head button:hover { background:#111; color:#fff; }
+  #cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center; }
+  .cal-dow { padding:4px 0; font-size:12px; font-weight:700; color:#888; }
+  .cal-day { position:relative; padding:8px 0; border:0; border-radius:6px; background:none; font:inherit; color:inherit; }
+  .cal-day.has-post { background:#fbe9e3; cursor:pointer; font-weight:700; }
+  .cal-day.has-post:hover { background:#f6cfc2; }
+  .cal-day.selected { outline:2px solid #d97757; }
+  .cal-day.has-post:focus-visible { outline:2px solid #111; }
+  .cal-day.saturday, .cal-dow.saturday { color:#1e88e5; }
+  .cal-day.sunday, .cal-day.holiday, .cal-dow.sunday { color:#e53935; }
+  /* 특별한 날: 숫자 뒤에 금색 별 */
+  .cal-day.star-day { isolation:isolate; font-weight:bold; color:#5d4037; }
+  .cal-day.star-day::before {
+    content:''; position:absolute; z-index:-1; left:50%; top:50%;
+    width:34px; height:34px; transform:translate(-50%, -50%); background:#ffc107;
+    clip-path:polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  /* 셀 사이 gap(4px)을 넘어 선이 이어지도록 좌우로 2px씩 확장 */
+  .cal-day.in-module::after {
+    content:''; position:absolute; bottom:0; height:3px;
+    left:-2px; right:-2px; background:var(--module-color, #9c27b0);
+  }
+  .cal-day.module-start::after { left:0; border-radius:2px 0 0 2px; }
+  .cal-day.module-end::after { right:0; border-radius:0 2px 2px 0; }
+  .cal-module-legend { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:13px; color:#555; }
+  .cal-module-legend .bar { display:inline-block; width:28px; height:3px; }
+  .cal-module-legend .name { font-weight:700; letter-spacing:.5px; }
+  #cal-posts { margin-top:18px; font-size:14px; }
+  #cal-posts strong { display:block; margin-bottom:6px; }
+  #cal-posts ul { margin:0; padding:0; list-style:none; }
+  #cal-posts li { padding:8px 0; border-bottom:1px solid #ddd; line-height:1.4; overflow-wrap:anywhere; }
+  #cal-posts a { text-decoration:none; font-weight:600; }
+  #cal-posts a:hover { text-decoration:underline; }
+  .cal-hint { margin:18px 0 0; font-size:12px; color:#888; }
+
+  .menu-btn {
+    display:flex; flex-direction:column; justify-content:center; gap:5px; width:36px; height:36px; padding:8px;
+    border:0; border-radius:8px; background:none; cursor:pointer;
+  }
+  .menu-btn span { display:block; height:2px; background:#111; border-radius:2px; }
+  .menu-btn:hover { background:#eee; }
+  .menu-overlay { position:fixed; inset:0; z-index:10; background:rgba(0, 0, 0, .35); }
+  .menu {
+    position:fixed; top:0; right:0; bottom:0; z-index:11; width:min(300px, 85vw); padding:22px 28px;
+    background:#111; color:#fff; overflow-y:auto;
+  }
+  .menu-close {
+    display:block; margin-left:auto; width:36px; height:36px; border:1px solid #555; border-radius:999px;
+    background:none; color:#fff; font:inherit; cursor:pointer;
+  }
+  .menu-close:hover { background:#fff; color:#111; }
+  .menu ul { margin:28px 0 0; padding:0; list-style:none; }
+  .menu li + li { border-top:1px solid #333; }
+  .menu a { display:block; padding:16px 0; font-size:26px; font-weight:700; letter-spacing:-0.03em; text-decoration:none; }
+  .menu a:hover { color:#d97757; }
+  .menu-overlay[hidden], .menu[hidden] { display:none; }
+
   .posts { padding-bottom:70px; }
   .cards { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
   .card {
@@ -102,6 +168,7 @@ title: 양다연 학습 BLOG
     .card { min-height:160px; }
     .card-title { font-size:38px; }
     .rows a { grid-template-columns:minmax(0, 1fr); gap:4px; }
+    .cal-wrap { grid-template-columns:minmax(0, 1fr); }
   }
 </style>
 </head>
@@ -115,8 +182,22 @@ title: 양다연 학습 BLOG
       <li><a href="#recent">Recent</a></li>
       <li><a href="https://github.com/yang7493" target="_blank" rel="noopener">GitHub</a></li>
     </ul>
-    <span>KOR</span>
+    <button type="button" class="menu-btn" id="menu-open" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
   </nav>
+
+  <div class="menu-overlay" id="menu-overlay" hidden></div>
+  <aside class="menu" id="menu" aria-label="사이트 메뉴" hidden>
+    <button type="button" class="menu-close" id="menu-close" aria-label="메뉴 닫기">✕</button>
+    <ul>
+      <li><a href="{{ '/' | relative_url }}">Home</a></li>
+      <!-- MENU-START 테마 햄버거 메뉴와 같은 규칙: _data/theme.yml의 navigation_pages 중 title이 있는 페이지 -->
+      {% for path in site.data.theme.navigation_pages %}{% assign my_page = site.pages | where: "path", path | first %}{% if my_page.title %}
+      <li><a href="{{ my_page.url | relative_url }}">{{ my_page.title | escape }}</a></li>{% endif %}{% endfor %}
+      <!-- MENU-END -->
+    </ul>
+  </aside>
 
   <section class="inner hero">
     <div>
@@ -131,6 +212,24 @@ title: 양다연 학습 BLOG
     <p class="label">(progress)</p>
     <div class="bar"><div id="bootcamp-progress-bar"></div></div>
     <p id="bootcamp-progress-text"></p>
+  </section>
+
+  <section class="inner calendar" aria-label="글 달력">
+    <p class="label">(calendar)</p>
+    <div class="cal-wrap">
+      <div class="cal-box">
+        <div class="cal-head">
+          <button type="button" id="cal-prev" aria-label="이전 달">‹</button>
+          <strong id="cal-title"></strong>
+          <button type="button" id="cal-next" aria-label="다음 달">›</button>
+        </div>
+        <div id="cal-grid"></div>
+      </div>
+      <div>
+        <div id="cal-modules"></div>
+        <div id="cal-posts" aria-live="polite"><p class="cal-hint">색칠된 날짜를 누르면 그날 쓴 글이 보여요.</p></div>
+      </div>
+    </div>
   </section>
 
   <section class="inner posts" id="posts">
@@ -248,6 +347,130 @@ title: 양다연 학습 BLOG
     '</a>'
   ).join('');
 
+  // ---------- 달력 ----------
+  // 달력에 선으로 표시할 기간 (모듈) — _data/modules.yml
+  const modules = {{ site.data.modules | jsonify }};
+
+  // 대한민국 공휴일 (대체공휴일 포함)
+  const publicHolidays = {
+    "2026-01-01": "신정",
+    "2026-02-16": "설날 연휴", "2026-02-17": "설날", "2026-02-18": "설날 연휴",
+    "2026-03-01": "삼일절", "2026-03-02": "대체공휴일(삼일절)",
+    "2026-05-05": "어린이날",
+    "2026-05-24": "부처님오신날", "2026-05-25": "대체공휴일(부처님오신날)",
+    "2026-06-03": "전국동시지방선거",
+    "2026-06-06": "현충일",
+    "2026-08-15": "광복절", "2026-08-17": "대체공휴일(광복절)",
+    "2026-09-24": "추석 연휴", "2026-09-25": "추석", "2026-09-26": "추석 연휴",
+    "2026-10-03": "개천절", "2026-10-05": "대체공휴일(개천절)",
+    "2026-10-09": "한글날",
+    "2026-12-25": "성탄절",
+    "2027-01-01": "신정",
+    "2027-02-06": "설날 연휴", "2027-02-07": "설날", "2027-02-08": "설날 연휴", "2027-02-09": "대체공휴일(설날)",
+    "2027-03-01": "삼일절",
+    "2027-05-05": "어린이날",
+    "2027-05-13": "부처님오신날",
+    "2027-06-06": "현충일",
+    "2027-08-15": "광복절", "2027-08-16": "대체공휴일(광복절)",
+    "2027-09-14": "추석 연휴", "2027-09-15": "추석", "2027-09-16": "추석 연휴",
+    "2027-10-03": "개천절", "2027-10-04": "대체공휴일(개천절)",
+    "2027-10-09": "한글날", "2027-10-11": "대체공휴일(한글날)",
+    "2027-12-25": "성탄절", "2027-12-27": "대체공휴일(성탄절)"
+  };
+
+  // 달력에 별 모양으로 표시할 날
+  const starDays = {
+    "2027-02-16": "부트캠프 마지막 날"
+  };
+
+  const postsByDate = {};
+  posts.forEach(p => { (postsByDate[p.date] = postsByDate[p.date] || []).push(p); });
+  const pad = n => String(n).padStart(2, '0');
+  const current = new Date();
+  current.setDate(1); // 31일에 다음 달로 넘기면 달을 건너뛰지 않도록
+
+  function renderCalendar() {
+    const year = current.getFullYear();
+    const month = current.getMonth();
+    document.getElementById('cal-title').textContent = year + '년 ' + (month + 1) + '월';
+
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = ['일','월','화','수','목','금','토'].map((d, i) =>
+      '<div class="cal-dow' + (i === 0 ? ' sunday' : i === 6 ? ' saturday' : '') + '">' + d + '</div>').join('');
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = year + '-' + pad(month + 1) + '-' + pad(d);
+      const hasPost = !!postsByDate[dateStr];
+      const cell = document.createElement(hasPost ? 'button' : 'div');
+      if (hasPost) cell.type = 'button';
+      cell.textContent = d;
+      cell.className = 'cal-day' + (hasPost ? ' has-post' : '');
+      const dow = new Date(year, month, d).getDay();
+      if (dow === 6) cell.classList.add('saturday');
+      if (dow === 0) cell.classList.add('sunday');
+      if (publicHolidays[dateStr]) {
+        cell.classList.add('holiday');
+        cell.title = publicHolidays[dateStr];
+      }
+      const mod = modules.find(m => dateStr >= m.start && dateStr <= m.end);
+      if (mod) {
+        cell.classList.add('in-module');
+        cell.style.setProperty('--module-color', mod.color);
+        if (dateStr === mod.start) cell.classList.add('module-start');
+        if (dateStr === mod.end) cell.classList.add('module-end');
+        if (!cell.title) cell.title = mod.name;
+      }
+      if (starDays[dateStr]) {
+        cell.classList.add('star-day');
+        cell.title = cell.title ? starDays[dateStr] + ' · ' + cell.title : starDays[dateStr];
+      }
+      if (hasPost) cell.addEventListener('click', () => showDayPosts(dateStr, cell));
+      grid.appendChild(cell);
+    }
+
+    const first = year + '-' + pad(month + 1) + '-01';
+    const last = year + '-' + pad(month + 1) + '-' + pad(daysInMonth);
+    document.getElementById('cal-modules').innerHTML = modules
+      .filter(m => m.start <= last && m.end >= first)
+      .map(m => '<div class="cal-module-legend">' +
+                  '<span class="bar" style="background:' + m.color + ';"></span>' +
+                  '<span class="name" style="color:' + m.color + ';">' + escapeHtml(m.name) + '</span>' +
+                  '<span>' + dot(m.start.slice(5)) + ' ~ ' + dot(m.end.slice(5)) + '</span>' +
+                '</div>')
+      .join('');
+  }
+
+  function showDayPosts(dateStr, cellEl) {
+    document.querySelectorAll('.cal-day.selected').forEach(el => el.classList.remove('selected'));
+    cellEl.classList.add('selected');
+    document.getElementById('cal-posts').innerHTML = '<strong>' + dot(dateStr) + '</strong><ul>' +
+      postsByDate[dateStr].map(p => '<li><a href="' + escapeHtml(p.url) + '">' + escapeHtml(p.title) + '</a></li>').join('') +
+      '</ul>';
+  }
+
+  document.getElementById('cal-prev').addEventListener('click', () => { current.setMonth(current.getMonth() - 1); renderCalendar(); });
+  document.getElementById('cal-next').addEventListener('click', () => { current.setMonth(current.getMonth() + 1); renderCalendar(); });
+  renderCalendar();
+
+  // ---------- 햄버거 메뉴 ----------
+  const menu = document.getElementById('menu');
+  const overlay = document.getElementById('menu-overlay');
+  const openBtn = document.getElementById('menu-open');
+  function setMenu(open) {
+    menu.hidden = overlay.hidden = !open;
+    openBtn.setAttribute('aria-expanded', open);
+    (open ? document.getElementById('menu-close') : openBtn).focus();
+  }
+  openBtn.addEventListener('click', () => setMenu(true));
+  document.getElementById('menu-close').addEventListener('click', () => setMenu(false));
+  overlay.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+
+  // ---------- 글 목록 ----------
   const list = document.getElementById('group-list');
   const PER_PAGE = 6;
   const pager = document.getElementById('group-pager');
