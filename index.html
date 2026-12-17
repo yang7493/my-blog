@@ -79,16 +79,6 @@ title: 양다연 학습 BLOG
   .card-title { font-size:46px; font-weight:800; line-height:.92; letter-spacing:-0.05em; }
   .card-desc { font-size:12px; line-height:1.5; opacity:.8; }
 
-  .sub-label { margin-top:36px; font-size:22px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip {
-    display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border:1px solid #555; border-radius:999px;
-    background:#fff; color:#111; font:inherit; font-size:14px; cursor:pointer; transition:background .15s, color .15s;
-  }
-  .chip span { font-size:11px; color:#888; }
-  .chip:hover, .chip.active { background:#111; color:#fff; }
-  .chip:hover span, .chip.active span { color:#bbb; }
-  .chip:focus-visible { outline:3px solid #888; outline-offset:2px; }
 
   #group-list { display:none; margin-top:28px; }
   #group-list.show { display:block; }
@@ -197,8 +187,6 @@ title: 양다연 학습 BLOG
       </button>
     </div>
 
-    <p class="label sub-label">(categories)</p>
-    <div class="chips" id="cat-chips"></div>
 
     <div id="group-list" aria-live="polite">
       <div class="list-head">
@@ -418,12 +406,9 @@ title: 양다연 학습 BLOG
   const PER_PAGE = 6;
   const pager = document.getElementById('group-pager');
 
-  // 카테고리 칩: 영문 → 한글 순 (디자인 바꾸기 전 사이드바와 같은 순서)
+  // 카테고리별 글 수: 왼쪽 메뉴 카테고리 탭이 여는 #category= 목록에서 쓴다
   const catCounts = {};
   posts.forEach(p => p.categories.forEach(c => { catCounts[c] = (catCounts[c] || 0) + 1; }));
-  document.getElementById('cat-chips').innerHTML = Object.keys(catCounts).sort((a, b) => a.localeCompare(b, 'en')).map(c =>
-    '<button type="button" class="chip" data-value="' + escapeHtml(c) + '">' + escapeHtml(c) + '<span>' + catCounts[c] + '</span></button>'
-  ).join('');
 
   // 글 날짜보다 시작일이 이른 모듈 중 가장 최근 모듈 (MODULE 1 이전은 '사전 학습') — 디자인 바꾸기 전 사이드바와 같은 규칙
   const PRE_MODULE = { name: '사전 학습', color: '#9e9e9e' };
@@ -437,11 +422,6 @@ title: 양다연 학습 BLOG
   function show(type, value, page) {
     document.querySelectorAll('.card').forEach(el => {
       const on = type === 'group' && el.dataset.value === value;
-      el.classList.toggle('active', on);
-      el.setAttribute('aria-pressed', on);
-    });
-    document.querySelectorAll('.chip').forEach(el => {
-      const on = type === 'category' && el.dataset.value === value;
       el.classList.toggle('active', on);
       el.setAttribute('aria-pressed', on);
     });
@@ -503,12 +483,12 @@ title: 양다연 학습 BLOG
     if (b && !b.disabled) setHash(h.type, h.value, Number(b.dataset.page));
   });
 
-  // 카드·칩: 누르면 목록을 열고, 이미 열린 것을 다시 누르면 닫는다
+  // 카드: 누르면 목록을 열고, 이미 열린 것을 다시 누르면 닫는다
   document.getElementById('posts').addEventListener('click', e => {
-    const el = e.target.closest('.card, .chip');
+    const el = e.target.closest('.card');
     if (!el) return;
     if (el.classList.contains('active')) location.hash = 'posts';
-    else setHash(el.classList.contains('card') ? 'group' : 'category', el.dataset.value, 1);
+    else setHash('group', el.dataset.value, 1);
   });
   document.getElementById('group-close').addEventListener('click', () => { location.hash = 'posts'; });
 
