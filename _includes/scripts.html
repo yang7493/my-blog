@@ -1,0 +1,31 @@
+{% comment %}테마(basically-basic 1.4.5)의 scripts.html 원본 + 아래 mermaid 블록만 추가{% endcomment %}
+{% if jekyll.environment == 'production' and site.google_analytics %}
+  {% include google-analytics.html %}
+{% endif %}
+
+<script async src="{{ '/assets/javascripts/main.js' | relative_url }}"></script>
+
+{% if site.search %}
+  {%- assign search_provider = site.search_provider | default: "lunr" -%}
+  {%- case search_provider -%}
+    {%- when "lunr" -%}
+      {% include search/lunr-search-scripts.html %}
+    {%- when "algolia" -%}
+      {% include search/algolia-search-scripts.html %}
+  {%- endcase -%}
+{% endif %}
+
+{% if page.mermaid %}
+<script type="module">
+  // kramdown은 ```mermaid 를 <code class="language-mermaid">로만 만든다. mermaid가 읽는 <pre class="mermaid">로 바꿔 그린다.
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  document.querySelectorAll('code.language-mermaid').forEach(code => {
+    const pre = document.createElement('pre');
+    pre.className = 'mermaid';
+    pre.textContent = code.textContent;
+    (code.closest('div.language-mermaid') || code.closest('pre')).replaceWith(pre);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+  await mermaid.run({ querySelector: 'pre.mermaid' });
+</script>
+{% endif %}

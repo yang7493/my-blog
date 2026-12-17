@@ -1,20 +1,175 @@
 ---
-layout: home
-title: 🫟학습 BLOG
-list_title: 지금까지 쓴 글
-paginate: true
+layout: null
+title: 양다연 학습 BLOG
 ---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  *, *::before, *::after { box-sizing:border-box; }
+  body {
+    margin:0; padding:24px 24px 48px; background:#2f2f2f; color:#111;
+    font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a { color:inherit; }
+  .corner { color:#eee; font-size:12px; line-height:1.3; margin-bottom:28px; }
 
-<p></p>📖🏕️개발을 배우면서 그날그날 배운 것 정리</p>
+  .panel { max-width:1080px; margin:0 auto; background:#fbfbfd; border-radius:18px; overflow:hidden; }
+  .inner { padding:0 13%; }
 
-<ul>
-  <li>- 📧yang7493@g.eulji.ac.kr</li>
-  <li>- DATE : 🏕️ 부트캠프 <span id="bootcamp-day"></span>일차</li>
-</ul>
-<div style="background:#e5e5e5;border-radius:8px;overflow:hidden;height:20px;margin:8px 0;">
-  <div id="bootcamp-progress-bar" style="height:100%;background:#9c27b0;width:0%;"></div>
+  nav { display:flex; justify-content:space-between; align-items:center; padding:22px 20px; font-size:13px; }
+  nav ul { display:flex; gap:28px; margin:0; padding:0; list-style:none; }
+  nav a { text-decoration:none; }
+  nav a:hover { text-decoration:underline; }
+
+  .hero { display:flex; justify-content:space-between; align-items:center; gap:24px; padding-top:70px; padding-bottom:70px; }
+  .hero h1 { margin:0 0 14px; font-size:52px; font-weight:700; letter-spacing:-0.04em; }
+  .hero-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .pill { display:inline-block; padding:10px 22px; border-radius:999px; font-size:13px; text-decoration:none; }
+  .pill-black { background:#111; color:#fff; }
+  .pill-black:hover { background:#333; }
+  .pill-tag { border:1px solid #111; background:#fff; transform:rotate(-6deg); text-transform:uppercase; letter-spacing:.02em; }
+  .avatar { width:180px; height:180px; flex:none; border-radius:50%; border:1px solid #111; object-fit:cover; filter:grayscale(1) contrast(1.1); }
+
+  .label { margin:0 0 18px; font-size:30px; font-weight:300; color:#888; letter-spacing:-0.03em; }
+
+  .progress { padding-bottom:70px; }
+  .bar { height:14px; border:1px solid #111; border-radius:999px; overflow:hidden; background:#fff; }
+  #bootcamp-progress-bar { height:100%; width:0%; background:#111; transition:width .6s; }
+  #bootcamp-progress-text { margin:10px 0 0; font-size:13px; color:#555; }
+
+  .posts { padding-bottom:70px; }
+  .cards { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  .card {
+    display:flex; flex-direction:column; justify-content:space-between; min-height:240px; padding:22px 20px;
+    border:1px solid #555; border-radius:12px; background:#fff; color:#111;
+    font:inherit; text-align:left; cursor:pointer; transition:background .15s, color .15s;
+  }
+  .card:hover, .card.active { background:#111; color:#fff; }
+  .card:focus-visible { outline:3px solid #888; outline-offset:2px; }
+  .card-title { font-size:46px; font-weight:800; line-height:.92; letter-spacing:-0.05em; }
+  .card-desc { font-size:12px; line-height:1.5; opacity:.8; }
+
+  #group-list { display:none; margin-top:28px; }
+  #group-list.show { display:block; }
+  .list-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+  .list-head h2 { margin:0; font-size:22px; letter-spacing:-0.03em; }
+  .close { border:1px solid #111; border-radius:999px; background:#fff; padding:5px 14px; font:inherit; font-size:12px; cursor:pointer; }
+  .close:hover { background:#111; color:#fff; }
+  .rows { margin:0; padding:0; list-style:none; }
+  .rows a {
+    display:grid; grid-template-columns:90px minmax(0, 1fr) auto; gap:16px; align-items:baseline;
+    padding:14px 4px; border-bottom:1px solid #ddd; text-decoration:none;
+  }
+  .rows a:hover .row-title { text-decoration:underline; }
+  .row-date { font-size:12px; color:#888; font-variant-numeric:tabular-nums; }
+  .row-title { font-size:15px; font-weight:600; line-height:1.4; }
+  .row-cat { font-size:11px; padding:2px 10px; border:1px solid #bbb; border-radius:999px; color:#555; white-space:nowrap; }
+  .pager { display:flex; justify-content:center; gap:6px; margin-top:20px; flex-wrap:wrap; }
+  .pager button {
+    min-width:36px; height:36px; padding:0 12px; border:1px solid #111; border-radius:999px;
+    background:#fff; font:inherit; font-size:13px; cursor:pointer;
+  }
+  .pager button:hover:not(:disabled), .pager button[aria-current="page"] { background:#111; color:#fff; }
+  .pager button:disabled { opacity:.3; cursor:default; }
+
+  .dark { background:#1b1b1b; color:#fff; padding-top:44px; padding-bottom:70px; }
+  .dark .label { color:#999; }
+  .dark .cards { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .dark-card {
+    display:flex; flex-direction:column; justify-content:space-between; min-height:220px; padding:20px 18px;
+    border:1px solid #777; border-radius:12px; text-decoration:none; transition:background .15s, color .15s;
+  }
+  .dark-card:hover { background:#fff; color:#111; }
+  .dark-card-title {
+    font-size:20px; font-weight:700; line-height:1.25; letter-spacing:-0.03em;
+    display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .dark-card-meta { font-size:12px; opacity:.7; }
+
+  footer { padding:28px 20px; background:#1b1b1b; color:#888; font-size:12px; }
+
+  @media (max-width: 760px) {
+    body { padding:12px 12px 32px; }
+    .inner { padding:0 20px; }
+    nav ul { gap:16px; }
+    .hero { flex-direction:column-reverse; align-items:flex-start; padding-top:30px; }
+    .hero h1 { font-size:40px; }
+    .avatar { width:120px; height:120px; }
+    .cards, .dark .cards { grid-template-columns:minmax(0, 1fr); }
+    .card { min-height:160px; }
+    .card-title { font-size:38px; }
+    .rows a { grid-template-columns:minmax(0, 1fr); gap:4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner">tech blog<br>@yang7493</div>
+
+<div class="panel">
+  <nav>
+    <ul>
+      <li><a href="#group=project">Project</a></li>
+      <li><a href="#group=blog">Tech blog</a></li>
+      <li><a href="#recent">Recent</a></li>
+      <li><a href="https://github.com/yang7493" target="_blank" rel="noopener">GitHub</a></li>
+    </ul>
+    <span>KOR</span>
+  </nav>
+
+  <section class="inner hero">
+    <div>
+      <h1>양다연</h1>
+      <div class="hero-actions">
+        <a class="pill pill-black" href="https://github.com/yang7493" target="_blank" rel="noopener">github</a>
+        <span class="pill pill-tag">bootcamp day <span id="bootcamp-day">-</span></span>
+      </div>
+    </div>
+    <img class="avatar" src="https://github.com/yang7493.png?size=360" alt="양다연 프로필 사진" width="180" height="180">
+  </section>
+
+  <section class="inner progress" aria-label="부트캠프 진행률">
+    <p class="label">(progress)</p>
+    <div class="bar"><div id="bootcamp-progress-bar"></div></div>
+    <p id="bootcamp-progress-text"></p>
+  </section>
+
+  <section class="inner posts" id="posts">
+    <p class="label">(posts)</p>
+    <div class="cards">
+      <button type="button" class="card" data-value="project">
+        <span class="card-title">project</span>
+        <span class="card-desc"><b id="count-project">-</b>편<br>직접 만든 프로젝트와<br>결과물 기록</span>
+      </button>
+      <button type="button" class="card" data-value="blog">
+        <span class="card-title">tech<br>blog</span>
+        <span class="card-desc"><b id="count-blog">-</b>편<br>배운 개념과<br>기술 정리</span>
+      </button>
+    </div>
+
+    <div id="group-list" aria-live="polite">
+      <div class="list-head">
+        <h2 id="group-title"></h2>
+        <button type="button" class="close" id="group-close">닫기 ✕</button>
+      </div>
+      <ul class="rows" id="group-rows"></ul>
+      <div class="pager" id="group-pager"></div>
+    </div>
+  </section>
+
+  <section class="inner dark" id="recent">
+    <p class="label">(recent)</p>
+    <div class="cards" id="recent-cards"></div>
+  </section>
+
+  <footer>© {{ site.time | date: '%Y' }} 양다연 학습 BLOG</footer>
 </div>
-<p id="bootcamp-progress-text"></p>
 
 <script>
   const startDate = new Date(2026, 7, 26);   // 2026-08-26
@@ -62,270 +217,103 @@ paginate: true
 
   document.getElementById("bootcamp-day").textContent = passedDays;
   document.getElementById("bootcamp-progress-bar").style.width = percent + "%";
-  document.getElementById("bootcamp-progress-text").innerHTML =
-    passedDays + " / " + totalWorkDays + "일 진행 (" + percent + "%) " +  '<span style="margin-left:150px;">🏃‍♀️</span>';
-</script>
-
-<input type="text" id="search-input" placeholder="🔍검색어를 입력하세요" style="width:100%;padding:8px;margin:12px 0;box-sizing:border-box;">
-<ul id="results-container"></ul>
-
-<script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@1.10.0/dest/simple-jekyll-search.min.js"></script>
-<script>
-  SimpleJekyllSearch({
-    searchInput: document.getElementById('search-input'),
-    resultsContainer: document.getElementById('results-container'),
-    json: '{{ "/search.json" | relative_url }}',
-    searchResultTemplate: '<li><a href="{url}">{title}</a> <small>({date})</small></li>',
-    noResultsText: '검색 결과가 없습니다.',
-    limit: 10,
-    fuzzy: false
-  });
-</script>
-
-
-
-{% include category-sidebar.html %}
-
-<style>
-  @media (max-width: 1200px) {
-    #blog-calendar { position: static !important; width: 100% !important; margin-top: 20px; }
-  }
-  .cal-day { padding:6px 0; border-radius:4px; position:relative; }
-  .cal-day.has-post { background:#e8f5e9; cursor:pointer; font-weight:bold; }
-  .cal-day.has-post:hover { background:#c8e6c9; }
-  .cal-day.selected { outline:2px solid #4CAF50; }
-  .cal-day.saturday { color:#1e88e5; }
-  .cal-day.sunday { color:#e53935; }
-  .cal-day.holiday { color:#e53935; }
-  /* 특별한 날: 숫자 뒤에 금색 별 */
-  .cal-day.star-day { isolation:isolate; font-weight:bold; color:#5d4037; }
-  .cal-day.star-day::before {
-    content:''; position:absolute; z-index:-1; left:50%; top:50%;
-    width:34px; height:34px; transform:translate(-50%, -50%); background:#ffc107;
-    clip-path:polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-  }
-  /* 셀 사이 gap(4px)을 넘어 선이 이어지도록 좌우로 2px씩 확장 */
-  .cal-day.in-module::after {
-    content:''; position:absolute; bottom:0; height:3px;
-    left:-2px; right:-2px; background:var(--module-color, #9c27b0);
-  }
-  .cal-day.module-start::after { left:0; border-radius:2px 0 0 2px; }
-  .cal-day.module-end::after { right:0; border-radius:0 2px 2px 0; }
-  #cal-modules { margin-top:10px; }
-  .cal-module-legend { display:flex; align-items:center; gap:6px; font-size:12px; color:#555; }
-  .cal-module-legend .bar { display:inline-block; width:24px; height:3px; background:#9c27b0; }
-  .cal-module-legend .name { font-weight:bold; letter-spacing:0.5px; color:#9c27b0; }
-</style>
-
-
-<div id="blog-sidebar">
-
-  <div id="blog-calendar" style="border:1px solid #ddd; border-radius:8px; padding:12px; background:#fff; font-size:14px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <button id="cal-prev" style="border:none;background:none;cursor:pointer;font-size:16px;">‹</button>
-      <strong id="cal-title"></strong>
-      <button id="cal-next" style="border:none;background:none;cursor:pointer;font-size:16px;">›</button>
-    </div>
-    <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center;"></div>
-    <div id="cal-modules"></div>
-    <div id="cal-posts" style="margin-top:12px; font-size:13px;"></div>
-  </div>
-
-  <div style="margin-top:16px; border:1px solid #ddd; border-radius:8px; padding:6px; background:#fff; overflow:hidden;">
-    <div style="transform:scale(0.85); transform-origin: top left; width:117%;">
-      <script src="https://giscus.app/client.js"
-              data-repo="yang7493/my-blog"
-              data-repo-id="R_kgDOUGl-4w"
-              data-category="Announcements"
-              data-category-id="DIC_kwDOUGl-484DEs1V"
-              data-mapping="number"
-              data-term="1"
-              data-reactions-enabled="1"
-              data-emit-metadata="0"
-              data-input-position="bottom"
-              data-theme="light"
-              data-lang="ko"
-              crossorigin="anonymous"
-              async>
-      </script>
-    </div>
-  </div>
-
-</div>
-
-<style>
-  /* 왼쪽 사이드바 | 본문 | 오른쪽 달력 3단 배치. 페이지와 함께 스크롤되고 서로 겹치지 않는다.
-     테마의 .wrapper에 transform이 있어 position:fixed가 화면 기준으로 동작하지 않으므로 그리드를 쓴다. */
-  .layout--home main > .index.has-home-grid { max-width: 1640px; }
-  .home-grid { display:grid; grid-template-columns:240px minmax(0, 1fr) 260px; gap:32px; align-items:start; }
-  .home-center > .intro > .inner { max-width:none; padding-left:0; padding-right:0; }
-  @media (max-width: 1200px) {
-    .home-grid { grid-template-columns:minmax(0, 1fr); }
-    .home-grid > .home-center { order:-1; }
-    #blog-sidebar > div:last-child > div { transform: none !important; width:100% !important; }
-  }
-</style>
-
-<script>
-  // 테마 레이아웃(intro + main .index)을 3단 그리드로 재배치한다
-  document.addEventListener('DOMContentLoaded', function () {
-    const index = document.querySelector('.layout--home main .index');
-    const left = document.getElementById('category-sidebar');
-    const right = document.getElementById('blog-sidebar');
-    if (!index || !left || !right) return;
-
-    const grid = document.createElement('div');
-    grid.className = 'home-grid';
-    const center = document.createElement('div');
-    center.className = 'home-center';
-
-    const intro = document.querySelector('.layout--home .intro');
-    if (intro) center.appendChild(intro);
-    while (index.firstChild) center.appendChild(index.firstChild);
-
-    grid.append(left, center, right);
-    index.appendChild(grid);
-    index.classList.add('has-home-grid');
-  });
+  document.getElementById("bootcamp-progress-text").textContent =
+    passedDays + " / " + totalWorkDays + "일 진행 (" + percent + "%)";
 </script>
 
 <script>
 (function () {
-  // 달력에 선으로 표시할 기간 (모듈) — _data/modules.yml
-  const modules = {{ site.data.modules | jsonify }};
+  // POSTS-START (미리보기 스크립트가 이 구간을 실제 데이터로 바꾼다)
+  const posts = [
+    {% for post in site.posts %}
+    {
+      "title": {{ post.title | jsonify }},
+      "url": {{ post.url | relative_url | jsonify }},
+      "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
+      "categories": {{ post.categories | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ];
+  // POSTS-END
 
-  // 대한민국 공휴일 (대체공휴일 포함)
-  const publicHolidays = {
-    "2026-01-01": "신정",
-    "2026-02-16": "설날 연휴", "2026-02-17": "설날", "2026-02-18": "설날 연휴",
-    "2026-03-01": "삼일절", "2026-03-02": "대체공휴일(삼일절)",
-    "2026-05-05": "어린이날",
-    "2026-05-24": "부처님오신날", "2026-05-25": "대체공휴일(부처님오신날)",
-    "2026-06-03": "전국동시지방선거",
-    "2026-06-06": "현충일",
-    "2026-08-15": "광복절", "2026-08-17": "대체공휴일(광복절)",
-    "2026-09-24": "추석 연휴", "2026-09-25": "추석", "2026-09-26": "추석 연휴",
-    "2026-10-03": "개천절", "2026-10-05": "대체공휴일(개천절)",
-    "2026-10-09": "한글날",
-    "2026-12-25": "성탄절",
-    "2027-01-01": "신정",
-    "2027-02-06": "설날 연휴", "2027-02-07": "설날", "2027-02-08": "설날 연휴", "2027-02-09": "대체공휴일(설날)",
-    "2027-03-01": "삼일절",
-    "2027-05-05": "어린이날",
-    "2027-05-13": "부처님오신날",
-    "2027-06-06": "현충일",
-    "2027-08-15": "광복절", "2027-08-16": "대체공휴일(광복절)",
-    "2027-09-14": "추석 연휴", "2027-09-15": "추석", "2027-09-16": "추석 연휴",
-    "2027-10-03": "개천절", "2027-10-04": "대체공휴일(개천절)",
-    "2027-10-09": "한글날", "2027-10-11": "대체공휴일(한글날)",
-    "2027-12-25": "성탄절", "2027-12-27": "대체공휴일(성탄절)"
-  };
+  // 'Project' 카테고리 글 = project, 나머지 = tech blog
+  const GROUPS = { project: 'project', blog: 'tech blog' };
+  const groupOf = p => p.categories.includes('Project') ? 'project' : 'blog';
 
-  // 달력에 별 모양으로 표시할 날
-  const starDays = {
-    "2027-02-16": "부트캠프 마지막 날"
-  };
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+  const dot = d => d.replace(/-/g, '.');
 
-  fetch('{{ "/search.json" | relative_url }}?v={{ site.time | date: "%s" }}')
-    .then(res => res.json())
-    .then(posts => {
-      const postsByDate = {};
-      posts.forEach(p => {
-        if (!postsByDate[p.date]) postsByDate[p.date] = [];
-        postsByDate[p.date].push(p);
-      });
+  Object.keys(GROUPS).forEach(g => {
+    document.getElementById('count-' + g).textContent = posts.filter(p => groupOf(p) === g).length;
+  });
 
-      let current = new Date();
+  document.getElementById('recent-cards').innerHTML = posts.slice(0, 6).map(p =>
+    '<a class="dark-card" href="' + escapeHtml(p.url) + '">' +
+      '<span class="dark-card-title">' + escapeHtml(p.title) + '</span>' +
+      '<span class="dark-card-meta">' + dot(p.date) + (p.categories.length ? ' · ' + escapeHtml(p.categories[0]) : '') + '</span>' +
+    '</a>'
+  ).join('');
 
-      function render() {
-        const year = current.getFullYear();
-        const month = current.getMonth();
-        document.getElementById('cal-title').textContent = year + '년 ' + (month + 1) + '월';
+  const list = document.getElementById('group-list');
+  const PER_PAGE = 6;
+  const pager = document.getElementById('group-pager');
 
-        const grid = document.getElementById('cal-grid');
-        grid.innerHTML = '';
-
-        ['일','월','화','수','목','금','토'].forEach((d, i) => {
-          const el = document.createElement('div');
-          el.textContent = d;
-          el.style.fontWeight = 'bold';
-          if (i === 0) el.style.color = '#e53935';
-          if (i === 6) el.style.color = '#1e88e5';
-          grid.appendChild(el);
-        });
-
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        for (let i = 0; i < firstDay; i++) {
-          grid.appendChild(document.createElement('div'));
-        }
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-          const cell = document.createElement('div');
-          cell.textContent = d;
-          cell.className = 'cal-day' + (postsByDate[dateStr] ? ' has-post' : '');
-          const dow = new Date(year, month, d).getDay();
-          if (dow === 6) cell.classList.add('saturday');
-          if (dow === 0) cell.classList.add('sunday');
-          if (publicHolidays[dateStr]) {
-            cell.classList.add('holiday');
-            cell.title = publicHolidays[dateStr];
-          }
-          const mod = modules.find(m => dateStr >= m.start && dateStr <= m.end);
-          if (mod) {
-            cell.classList.add('in-module');
-            cell.style.setProperty('--module-color', mod.color);
-            if (dateStr === mod.start) cell.classList.add('module-start');
-            if (dateStr === mod.end) cell.classList.add('module-end');
-            if (!cell.title) cell.title = mod.name;
-          }
-          if (starDays[dateStr]) {
-            cell.classList.add('star-day');
-            cell.title = cell.title ? starDays[dateStr] + ' · ' + cell.title : starDays[dateStr];
-          }
-          if (postsByDate[dateStr]) {
-            cell.addEventListener('click', () => showPosts(dateStr, cell));
-          }
-          grid.appendChild(cell);
-        }
-
-        renderModuleLegend(year, month);
-      }
-
-      function renderModuleLegend(year, month) {
-        const first = year + '-' + String(month + 1).padStart(2, '0') + '-01';
-        const lastDay = new Date(year, month + 1, 0).getDate();
-        const last = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(lastDay).padStart(2, '0');
-
-        const box = document.getElementById('cal-modules');
-        box.innerHTML = modules
-          .filter(m => m.start <= last && m.end >= first)
-          .map(m => '<div class="cal-module-legend">' +
-                      '<span class="bar" style="background:' + m.color + ';"></span>' +
-                      '<span class="name" style="color:' + m.color + ';">' + m.name + '</span>' +
-                      '<span>' + m.start.slice(5).replace('-', '.') + ' ~ ' + m.end.slice(5).replace('-', '.') + '</span>' +
-                    '</div>')
-          .join('');
-      }
-
-      function showPosts(dateStr, cellEl) {
-        document.querySelectorAll('.cal-day.selected').forEach(el => el.classList.remove('selected'));
-        cellEl.classList.add('selected');
-
-        const list = postsByDate[dateStr] || [];
-        const container = document.getElementById('cal-posts');
-        container.innerHTML = '<strong>' + dateStr + '</strong><ul style="padding-left:18px;margin:6px 0 0;">' +
-          list.map(p => '<li><a href="' + p.url + '">' + p.title + '</a></li>').join('') +
-          '</ul>';
-      }
-
-      document.getElementById('cal-prev').addEventListener('click', () => { current.setMonth(current.getMonth() - 1); render(); });
-      document.getElementById('cal-next').addEventListener('click', () => { current.setMonth(current.getMonth() + 1); render(); });
-
-      render();
+  function show(group, page) {
+    document.querySelectorAll('.card').forEach(el => {
+      const on = el.dataset.value === group;
+      el.classList.toggle('active', on);
+      el.setAttribute('aria-pressed', on);
     });
+    if (!GROUPS[group]) { list.classList.remove('show'); return; }
+
+    const matched = posts.filter(p => groupOf(p) === group);
+    const pages = Math.max(1, Math.ceil(matched.length / PER_PAGE));
+    page = Math.min(Math.max(1, page || 1), pages);
+    document.getElementById('group-title').textContent = GROUPS[group] + ' (' + matched.length + '편)';
+    document.getElementById('group-rows').innerHTML = matched.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(p =>
+      '<li><a href="' + escapeHtml(p.url) + '">' +
+        '<span class="row-date">' + dot(p.date) + '</span>' +
+        '<span class="row-title">' + escapeHtml(p.title) + '</span>' +
+        (p.categories.length ? '<span class="row-cat">' + escapeHtml(p.categories[0]) + '</span>' : '<span></span>') +
+      '</a></li>'
+    ).join('');
+
+    const btn = (label, p, extra) => '<button type="button" data-page="' + p + '"' + (extra || '') + '>' + label + '</button>';
+    pager.innerHTML = pages < 2 ? '' :
+      btn('‹ 이전', page - 1, page === 1 ? ' disabled' : '') +
+      Array.from({ length: pages }, (_, i) => btn(i + 1, i + 1, i + 1 === page ? ' aria-current="page"' : '')).join('') +
+      btn('다음 ›', page + 1, page === pages ? ' disabled' : '');
+    list.classList.add('show');
+  }
+
+  // #group=project/2 형태로 상태를 남겨 새로고침·뒤로가기·링크 공유가 되게 한다
+  function readHash() {
+    const m = location.hash.match(/^#group=(\w+)(?:\/(\d+))?$/) || [];
+    return { group: m[1] || '', page: Number(m[2]) || 1 };
+  }
+
+  pager.addEventListener('click', e => {
+    const b = e.target.closest('button[data-page]');
+    if (b && !b.disabled) location.hash = 'group=' + readHash().group + '/' + b.dataset.page;
+  });
+
+  document.querySelector('.posts .cards').addEventListener('click', e => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    location.hash = card.classList.contains('active') ? 'posts' : 'group=' + card.dataset.value;
+  });
+  document.getElementById('group-close').addEventListener('click', () => { location.hash = 'posts'; });
+
+  window.addEventListener('hashchange', () => {
+    const h = readHash();
+    show(h.group, h.page);
+    if (h.group) document.getElementById('posts').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  show(readHash().group, readHash().page);
 })();
 </script>
 
+</body>
+</html>
