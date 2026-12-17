@@ -5,7 +5,7 @@
     <li><a href="{{ home }}"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span>Home</a></li>
     <!-- MENU-START 테마 햄버거 메뉴와 같은 규칙: _data/theme.yml의 navigation_pages 중 title이 있는 페이지 -->
     {% for path in site.data.theme.navigation_pages %}{% assign my_page = site.pages | where: "path", path | first %}{% if my_page.title %}
-    <li><a href="{{ my_page.url | relative_url }}"><span class="menu-icon">{% case my_page.title %}{% when 'PROJECT' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>{% when '월별 조회' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>{% endcase %}</span>{{ my_page.title | escape }}</a></li>{% endif %}{% endfor %}
+    <li><a href="{{ my_page.url | relative_url }}"><span class="menu-icon">{% case my_page.title %}{% when 'PROJECT' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>{% when '월별 조회' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>{% when '방명록' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 8.5h8M8 12h5"/></svg>{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>{% endcase %}</span>{{ my_page.title | escape }}</a></li>{% endif %}{% endfor %}
     <!-- MENU-END -->
     <li class="menu-cat">
       <button type="button" aria-haspopup="true" aria-controls="cat-pop"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>카테고리</button>
@@ -21,6 +21,14 @@
         </ul>
       </div></div>
     </li>
+    <li class="menu-cat menu-search">
+      <button type="button" aria-controls="search-pop"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>검색</button>
+      <div class="cat-pop" id="search-pop"><div class="cat-box">
+        <p><label for="search-input">검색</label></p>
+        <input type="search" id="search-input" placeholder="제목이나 내용으로 찾기" autocomplete="off" data-src="{{ '/search.json' | relative_url }}">
+        <ul id="search-results" aria-live="polite"></ul>
+      </div></div>
+    </li>
   </ul>
 </aside>
 
@@ -29,6 +37,7 @@
     <li><a href="{{ home }}#group=project">Project</a></li>
     <li><a href="{{ home }}#group=blog">Tech blog</a></li>
     <li><a href="{{ home }}#recent">Recent</a></li>
+    <li><a href="{{ '/guestbook/' | relative_url }}">Guestbook</a></li>
     <li><a href="https://github.com/yang7493" target="_blank" rel="noopener">GitHub</a></li>
   </ul>
 </nav>
@@ -40,5 +49,35 @@
   document.querySelectorAll('#menu > ul > li > a').forEach(a => { if (pathOf(a.href) === pathOf(location.href)) a.setAttribute('aria-current', 'page'); });
   // 카테고리를 누르면 포커스를 풀어 목록이 닫히게 (같은 페이지 안 #이동일 때)
   document.getElementById('cat-pop').addEventListener('click', e => { const a = e.target.closest('a'); if (a) a.blur(); });
+
+  // 검색: search.json(제목 + 본문)을 처음 쓸 때 한 번 받아 두고, 띄어쓴 단어가 모두 들어간 글을 찾는다 (제목에 있으면 위로)
+  const input = document.getElementById('search-input');
+  const out = document.getElementById('search-results');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let data;
+  const load = () => data = data || fetch(input.dataset.src).then(r => r.json()).catch(() => { data = null; return []; });
+  document.querySelector('.menu-search > button').addEventListener('click', () => input.focus());
+  input.addEventListener('focus', load);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') input.blur();
+    if (e.key === 'Enter') { const first = out.querySelector('a'); if (first) location.href = first.href; }
+  });
+  input.addEventListener('input', async () => {
+    const q = input.value;
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { out.innerHTML = ''; return; }
+    const posts = await load();
+    if (input.value !== q) return;  // 받는 사이 더 친 글자가 있으면 그쪽 결과만 보여준다
+    const hits = posts
+      .map(p => ({ p, title: p.title.toLowerCase(), text: (p.title + ' ' + p.content).toLowerCase() }))
+      .filter(h => words.every(w => h.text.includes(w)))
+      .sort((a, b) => words.filter(w => b.title.includes(w)).length - words.filter(w => a.title.includes(w)).length);
+    out.innerHTML = !hits.length ? '<li class="search-empty">검색 결과가 없어요.</li>' :
+      hits.slice(0, 8).map(({ p }) => {
+        const i = p.content.toLowerCase().indexOf(words[0]);
+        const snip = i < 0 ? '' : (i > 20 ? '…' : '') + p.content.slice(Math.max(0, i - 20), i + 50) + '…';
+        return '<li><a href="' + esc(p.url) + '"><strong>' + esc(p.title) + '</strong><small>' + esc(p.date.replace(/-/g, '.')) + (snip ? ' · ' + esc(snip) : '') + '</small></a></li>';
+      }).join('') + (hits.length > 8 ? '<li class="search-empty">외 ' + (hits.length - 8) + '개 더 있어요. 단어를 더 넣어 보세요.</li>' : '');
+  });
 })();
 </script>

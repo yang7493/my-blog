@@ -134,7 +134,9 @@ title: 월별 조회
   const postDays = new Set(posts.map(p => p.date));
   posts.forEach(p => { (byMonth[p.date.slice(0, 7)] = byMonth[p.date.slice(0, 7)] || []).push(p); });
 
-  const years = posts.map(p => Number(p.date.slice(0, 4))).concat(now.getFullYear());
+  // 넘겨 볼 수 있는 해: 글이 있는 해 + 올해 + 모듈 일정이 걸친 해 (MODULE 4가 2027년까지)
+  const modules = {{ site.data.modules | jsonify }};
+  const years = posts.map(p => Number(p.date.slice(0, 4))).concat(now.getFullYear(), modules.map(m => Number(m.end.slice(0, 4))));
   const minYear = Math.min(...years), maxYear = Math.max(...years);
 
   // 처음 고를 달: 주소의 #2026-12, 없으면 이번 달, 이번 달에 글이 없으면 가장 최근 글의 달

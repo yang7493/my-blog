@@ -1,0 +1,59 @@
+---
+layout: null
+title: 방명록
+permalink: /guestbook/
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+{% include site-head.html %}
+<title>{{ page.title }} · {{ site.title }}</title>
+<style>
+  .page-head { padding-top:50px; padding-bottom:30px; }
+  .page-head h1 { margin:0 0 8px; font-size:52px; font-weight:700; letter-spacing:-0.04em; }
+  .page-head p { margin:0; font-size:14px; color:#666; }
+
+  .guestbook { padding-bottom:70px; }
+  .guestbook-box { min-height:100px; padding:10px 14px; border:1px solid #555; border-radius:12px; background:#fff; }
+  /* giscus 화면이 커서 전체를 줄인다. zoom은 transform과 달리 줄어든 만큼 높이도 줄어든다 */
+  .guestbook-box iframe { zoom:.8; }
+
+  @media (max-width: 760px) {
+    .page-head h1 { font-size:40px; }
+  }
+</style>
+</head>
+<body>
+
+{% include site-nav.html %}
+
+<section class="inner page-head">
+  <h1>방명록</h1>
+  <p>GitHub 계정으로 로그인하면 한 줄 남길 수 있어요.</p>
+</section>
+
+<!-- GitHub Discussions #1에 남는 giscus 댓글. 테마(assets/giscus-theme.css)로 댓글을 옆으로 나란히 놓는다 -->
+<section class="inner guestbook">
+  <div class="guestbook-box">
+    <script src="https://giscus.app/client.js"
+            data-repo="yang7493/my-blog"
+            data-repo-id="R_kgDOUGl-4w"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOUGl-484DEs1V"
+            data-mapping="number"
+            data-term="1"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="bottom"
+            data-theme="{{ '/assets/giscus-theme.css' | absolute_url }}"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</section>
+
+<footer>© {{ site.time | date: '%Y' }} 양다연 학습 BLOG</footer>
+
+</body>
+</html>
