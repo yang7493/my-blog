@@ -59,6 +59,13 @@ title: 월별 조회
   .row-date { font-size:12px; color:#888; font-variant-numeric:tabular-nums; }
   .row-title { font-size:15px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
   .row-cat { display:inline-block; margin-top:6px; font-size:11px; font-weight:400; padding:1px 9px; border:1px solid #bbb; border-radius:999px; color:#555; }
+  .pager { display:flex; justify-content:center; gap:6px; margin-top:20px; flex-wrap:wrap; }
+  .pager button {
+    min-width:36px; height:36px; padding:0 12px; border:1px solid #111; border-radius:999px;
+    background:#fff; font:inherit; font-size:13px; cursor:pointer;
+  }
+  .pager button:hover:not(:disabled), .pager button[aria-current="page"] { background:#111; color:#fff; }
+  .pager button:disabled { opacity:.3; cursor:default; }
   .empty-msg { padding:24px 4px; color:#888; font-size:14px; border-bottom:1px solid #ddd; }
 
   @media (max-width: 760px) {
@@ -94,6 +101,7 @@ title: 월별 조회
         <span id="mp-count"></span>
       </div>
       <ul class="rows" id="mp-rows"></ul>
+      <div class="pager" id="mp-pager"></div>
     </div>
   </div>
 </section>
@@ -132,8 +140,14 @@ title: 월별 조회
   // 처음 고를 달: 주소의 #2026-12, 없으면 이번 달, 이번 달에 글이 없으면 가장 최근 글의 달
   const thisMonth = now.getFullYear() + '-' + pad(now.getMonth() + 1);
   const latestMonth = posts.length ? posts[0].date.slice(0, 7) : thisMonth;
-  const fromHash = () => (location.hash.match(/^#(\d{4}-\d{2})$/) || [])[1];
-  let selected = fromHash() || (byMonth[thisMonth] ? thisMonth : latestMonth);
+  // #2026-11 또는 #2026-11/2 (2쪽)
+  function readHash() {
+    const m = location.hash.match(/^#(\d{4}-\d{2})(?:\/(\d+))?$/) || [];
+    return { month: m[1], page: Number(m[2]) || 1 };
+  }
+  const PER_PAGE = 5;
+  let page = readHash().page;
+  let selected = readHash().month || (byMonth[thisMonth] ? thisMonth : latestMonth);
   let year = Number(selected.slice(0, 4));
 
   function renderYear() {
@@ -165,8 +179,10 @@ title: 월별 조회
     const list = byMonth[selected] || [];
     document.getElementById('mp-title').textContent = Number(selected.slice(0, 4)) + '년 ' + Number(selected.slice(5)) + '월';
     document.getElementById('mp-count').textContent = list.length + '편';
+    const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    page = Math.min(Math.max(1, page), pages);
     document.getElementById('mp-rows').innerHTML = list.length
-      ? list.map(p =>
+      ? list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(p =>
           '<li><a href="' + escapeHtml(p.url) + '">' +
             '<span class="row-date">' + p.date.slice(8) + '일</span>' +
             '<span class="row-title">' + escapeHtml(p.title) +
@@ -174,9 +190,16 @@ title: 월별 조회
             '</span>' +
           '</a></li>').join('')
       : '<li class="empty-msg">이 달에는 쓴 글이 없어요.</li>';
+
+    const btn = (label, p, extra) => '<button type="button" data-page="' + p + '"' + (extra || '') + '>' + label + '</button>';
+    document.getElementById('mp-pager').innerHTML = pages < 2 ? '' :
+      btn('‹ 이전', page - 1, page === 1 ? ' disabled' : '') +
+      Array.from({ length: pages }, (_, i) => btn(i + 1, i + 1, i + 1 === page ? ' aria-current="page"' : '')).join('') +
+      btn('다음 ›', page + 1, page === pages ? ' disabled' : '');
   }
 
-  function select(key) {
+  function select(key, p) {
+    page = p || 1;
     selected = key;
     year = Number(key.slice(0, 4));
     renderYear();
@@ -189,10 +212,19 @@ title: 월별 조회
   });
   document.getElementById('year-prev').addEventListener('click', () => { year--; renderYear(); });
   document.getElementById('year-next').addEventListener('click', () => { year++; renderYear(); });
-  // #2026-12 로 상태를 남겨 새로고침·뒤로가기·링크 공유가 되게 한다
-  window.addEventListener('hashchange', () => { const k = fromHash(); if (k) select(k); });
+  document.getElementById('mp-pager').addEventListener('click', e => {
+    const b = e.target.closest('button[data-page]');
+    if (b && !b.disabled) location.hash = selected + '/' + b.dataset.page;
+  });
+  // 주소에 상태를 남겨 새로고침·뒤로가기·링크 공유가 되게 한다
+  window.addEventListener('hashchange', () => {
+    const h = readHash();
+    if (!h.month) return;
+    select(h.month, h.page);
+    if (location.hash.includes('/')) document.querySelector('.month-posts').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
 
-  select(selected);
+  select(selected, page);
 })();
 </script>
 
