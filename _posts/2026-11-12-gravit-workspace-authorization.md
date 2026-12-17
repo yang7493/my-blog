@@ -3,6 +3,7 @@ layout: post
 title: "GRAVIT 사무실을 지키는 백엔드: 요청마다 인가하고, 남은 토큰과 덮어쓰기 버그를 막기 (팀 프로젝트 결과물)"
 date: 2026-11-12 09:00:00 +0900
 categories: [Project]
+tech_blog: true
 tags: [spring, spring-security, jpa, authorization, debugging]
 mermaid: true
 deploy_url: https://gravit-showcase.vercel.app/

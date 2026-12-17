@@ -280,15 +280,16 @@ title: 양다연 학습 BLOG
       "url": {{ post.url | relative_url | jsonify }},
       "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
       "categories": {{ post.categories | jsonify }},
-      "module": {{ post.module | jsonify }}
+      "module": {{ post.module | jsonify }},
+      "tech": {{ post.tech_blog | jsonify }}
     }{% unless forloop.last %},{% endunless %}
     {% endfor %}
   ];
   // POSTS-END
 
-  // 'Project' 카테고리 글 = project, 나머지 = tech blog
+  // 'Project' 카테고리 글 = project, 나머지 = tech blog. 프로젝트 글도 tech_blog: true면 tech blog에 함께 나온다
   const GROUPS = { project: 'project', blog: 'tech blog' };
-  const groupOf = p => p.categories.includes('Project') ? 'project' : 'blog';
+  const inGroup = (p, g) => p.categories.includes('Project') ? (g === 'project' || (g === 'blog' && p.tech === true)) : g === 'blog';
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -296,7 +297,7 @@ title: 양다연 학습 BLOG
   const dot = d => d.replace(/-/g, '.');
 
   Object.keys(GROUPS).forEach(g => {
-    document.getElementById('count-' + g).textContent = posts.filter(p => groupOf(p) === g).length;
+    document.getElementById('count-' + g).textContent = posts.filter(p => inGroup(p, g)).length;
   });
 
 
@@ -437,7 +438,7 @@ title: 양다연 학습 BLOG
     const valid = type === 'group' ? !!GROUPS[value] : type === 'category' && !!catCounts[value];
     if (!valid) { list.classList.remove('show'); return; }
 
-    const matched = posts.filter(p => type === 'group' ? groupOf(p) === value : p.categories.includes(value));
+    const matched = posts.filter(p => type === 'group' ? inGroup(p, value) : p.categories.includes(value));
     const pages = Math.max(1, Math.ceil(matched.length / PER_PAGE));
     page = Math.min(Math.max(1, page || 1), pages);
     document.getElementById('group-title').textContent = (type === 'group' ? GROUPS[value] : value) + ' (' + matched.length + '편)';

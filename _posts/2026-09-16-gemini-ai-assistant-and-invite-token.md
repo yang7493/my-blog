@@ -3,6 +3,7 @@ layout: post
 title: "AI 도우미를 붙이고, 초대 링크의 권한 상승 취약점을 막기까지"
 date: 2026-09-16 18:00:00 +0900
 categories: [Project]
+tech_blog: true
 tags: [gemini, llm, nextjs, security, api]
 mermaid: true
 ---

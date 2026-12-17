@@ -3,6 +3,7 @@ layout: post
 title: "동물병원 CRM 돌아올개: 도메인 순환 의존성을 끊고 동시 저장 교착을 199회에서 0회로 (팀 프로젝트 결과물)"
 date: 2026-12-10 09:00:00 +0900
 categories: [Project]
+tech_blog: true
 tags: [spring, mysql, deadlock, architecture, domain-design]
 mermaid: true
 ---
