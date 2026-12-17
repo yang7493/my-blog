@@ -29,6 +29,20 @@ slides: 장표 제목 목록. "앞: 뒤"면 앞은 카드 제목, 뒤는 설명.
 .deck-bar i { position: absolute; top: -.5px; left: 0; height: 3px; background: #1a1a1a; }
 @media (max-width: 600px) { .deck-head h2 { font-size: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { .deck-card img { transition: none; } }
+/* 장표 크게 보기: 페이지 안에서 열고 ✕ · Esc · 바깥 누르기로 닫는다 */
+.deck-view { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(18, 18, 20, .92); color: #fff; }
+.deck-view::backdrop { background: transparent; }
+.deck-view[open] { display: grid; place-items: center; }
+.deck-view figure { margin: 0; width: min(92vw, calc((100vh - 140px) * 16 / 9)); text-align: center; }
+.deck-view img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; }
+.deck-view figcaption { margin-top: 14px; font-size: .9rem; color: #d6d6da; }
+.deck-view button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.deck-view button:hover, .deck-view button:focus-visible { background: rgba(255, 255, 255, .28); }
+.deck-view button:disabled { opacity: .3; cursor: default; }
+.deck-view-close { top: 20px; right: 20px; }
+.deck-view-nav[data-step="-1"] { left: 20px; top: 50%; transform: translateY(-50%); }
+.deck-view-nav[data-step="1"] { right: 20px; top: 50%; transform: translateY(-50%); }
+@media (max-width: 600px) { .deck-view-nav { top: auto !important; bottom: 20px; transform: none !important; } }
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -52,6 +66,52 @@ document.addEventListener('DOMContentLoaded', function () {
     track.addEventListener('scroll', update, { passive: true });
     addEventListener('resize', update);
     update();
+  });
+
+  // 장표를 누르면 원본 이미지 페이지로 나가지 않고 이 페이지 위에서 크게 연다 (자바스크립트가 없으면 링크 그대로)
+  if (!window.HTMLDialogElement) return;
+  var view = document.createElement('dialog');
+  view.className = 'deck-view';
+  view.setAttribute('aria-label', '장표 크게 보기');
+  view.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>'
+    + '<button type="button" class="deck-view-nav" data-step="-1" aria-label="이전 장표">←</button>'
+    + '<button type="button" class="deck-view-nav" data-step="1" aria-label="다음 장표">→</button>'
+    + '<button type="button" class="deck-view-close" aria-label="닫고 돌아가기" autofocus>✕</button>';
+  document.body.appendChild(view);
+  var img = view.querySelector('img'), cap = view.querySelector('figcaption');
+  var back = view.querySelector('[data-step="-1"]'), fwd = view.querySelector('[data-step="1"]');
+  var list = [], at = 0;
+  function show(i) {
+    at = Math.max(0, Math.min(list.length - 1, i));
+    var a = list[at];
+    img.src = a.href;
+    img.alt = a.querySelector('img').alt;
+    cap.textContent = img.alt + '  (' + (at + 1) + ' / ' + list.length + ')';
+    back.disabled = at === 0;
+    fwd.disabled = at === list.length - 1;
+  }
+  document.querySelectorAll('.deck').forEach(function (deck) {
+    var links = Array.prototype.slice.call(deck.querySelectorAll('.deck-card > a'));
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // 새 탭으로 열기는 그대로 둔다
+        e.preventDefault();
+        list = links;
+        show(i);
+        view.showModal();
+      });
+    });
+  });
+  back.addEventListener('click', function () { show(at - 1); });
+  fwd.addEventListener('click', function () { show(at + 1); });
+  view.querySelector('.deck-view-close').addEventListener('click', function () { view.close(); });
+  view.addEventListener('click', function (e) { if (e.target === view) view.close(); }); // 장표 바깥 어두운 곳
+  view.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  view.addEventListener('close', function () {
+    list[at].closest('.deck-card').scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 보던 장표 카드로 돌아온다
   });
 });
 </script>
