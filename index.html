@@ -33,14 +33,13 @@ title: 양다연 학습 BLOG
   .pill { display:inline-block; padding:10px 22px; border-radius:999px; font-size:13px; text-decoration:none; }
   .pill-black { background:#111; color:#fff; }
   .pill-black:hover { background:#333; }
-  .pill-tag { border:1px solid #111; background:#fff; transform:rotate(-6deg); text-transform:uppercase; letter-spacing:.02em; }
   .avatar { width:180px; height:180px; flex:none; border-radius:50%; border:1px solid #111; object-fit:cover; filter:grayscale(1) contrast(1.1); }
 
   .label { margin:0 0 18px; font-size:30px; font-weight:300; color:#888; letter-spacing:-0.03em; }
 
   .progress { padding-bottom:70px; }
-  .bar { height:14px; border:1px solid #111; border-radius:999px; overflow:hidden; background:#fff; }
-  #bootcamp-progress-bar { height:100%; width:0%; background:#111; transition:width .6s; }
+  .bar { height:14px; border:1px solid #d97757; border-radius:999px; overflow:hidden; background:#fff; }
+  #bootcamp-progress-bar { height:100%; width:0%; background:#d97757; transition:width .6s; }
   #bootcamp-progress-text { margin:10px 0 0; font-size:13px; color:#555; }
 
   .posts { padding-bottom:70px; }
@@ -123,9 +122,7 @@ title: 양다연 학습 BLOG
     <div>
       <h1>양다연</h1>
       <div class="hero-actions">
-        <a class="pill pill-black" href="https://github.com/yang7493" target="_blank" rel="noopener">github</a>
-        <span class="pill pill-tag">bootcamp day <span id="bootcamp-day">-</span></span>
-      </div>
+        <a class="pill pill-black" href="https://github.com/yang7493" target="_blank" rel="noopener">github</a>      </div>
     </div>
     <img class="avatar" src="https://github.com/yang7493.png?size=360" alt="양다연 프로필 사진" width="180" height="180">
   </section>
@@ -211,7 +208,6 @@ title: 양다연 학습 BLOG
   const passedDays = countWorkDays(startDate, cappedToday);
   const percent = Math.min(100, Math.round((passedDays / totalWorkDays) * 100));
 
-  document.getElementById("bootcamp-day").textContent = passedDays;
   document.getElementById("bootcamp-progress-bar").style.width = percent + "%";
   document.getElementById("bootcamp-progress-text").textContent =
     passedDays + " / " + totalWorkDays + "일 진행 (" + percent + "%)";
