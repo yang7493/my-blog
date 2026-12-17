@@ -40,7 +40,7 @@ MODULE 3 팀 프로젝트 결과물인 동물병원 재방문 관리 CRM **돌�
 | 팀 발표 | 문제 정의, 사용자, 구조, 흐름, 협업, 한계 | 17장 |
 | 개인 발표 (양다연) | 도메인 순환 끊기, 동시 저장 교착 없애기 | 8장 |
 
-개인 발표 내용을 글로 풀어 쓴 기록은 [도메인 순환 의존성을 끊고 동시 저장 교착을 199회에서 0회로]({% post_url 2026-12-10-doraolgae-domain-cycle-and-deadlock %})에 있다. 코드는 [DaDaYikSun/CRM](https://github.com/DaDaYikSun/CRM) 저장소에 있다.
+개인 발표 내용을 글로 풀어 쓴 기록은 [도메인 순환 의존성을 끊고 동시 저장 교착을 199회에서 0회로]({{ site.baseurl }}{% post_url 2026-12-10-doraolgae-domain-cycle-and-deadlock %})에 있다. 코드는 [DaDaYikSun/CRM](https://github.com/DaDaYikSun/CRM) 저장소에 있다.
 
 {% include slide-carousel.html title="팀 발표" prefix="team" dir="/assets/images/2026-12-10-doraolgae-slides/" slides=page.team_slides %}
 
