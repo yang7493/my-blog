@@ -26,7 +26,7 @@ mermaid: true
 ```mermaid
 flowchart LR
     S1["section01<br/>직접 호출<br/>❌ 코드 결합<br/>❌ 트랜잭션 결합"] -->|이벤트 도입| S2["section02<br/>@EventListener<br/>✅ 코드 결합 해소<br/>❌ 트랜잭션 결합"]
-    S2 -->|커밋 후 실행| S3["section03<br/>@TransactionalEventListener<br/>✅ 코드 결합 해소<br/>✅ 트랜잭션 분리"]
+    S2 -->|커밋 후 실행| S3["section03<br/>@Transactional<br/>EventListener<br/>✅ 코드 결합 해소<br/>✅ 트랜잭션 분리"]
 ```
 
 모든 섹션이 같이 쓰는 결제·수강·알림 코드는 `common` 패키지에 있고, 섹션마다 `@Import(CommonConfig.class)`로 가져다 쓴다. 그래서 섹션끼리 서로의 리스너를 모른 채 따로 실습할 수 있다.
