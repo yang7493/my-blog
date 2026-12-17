@@ -14,6 +14,14 @@ permalink: /project/
   .page-head p { margin:0; font-size:14px; color:#666; }
 
   .projects { padding-bottom:70px; }
+  /* 모듈 탭: 홈 project 목록과 같은 모양 */
+  .mod-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+  .mod-tabs button {
+    border:1px solid var(--c); border-radius:999px; background:#fff; color:var(--c);
+    padding:6px 14px; font:inherit; font-size:12px; font-weight:700; letter-spacing:.3px; cursor:pointer;
+  }
+  .mod-tabs button span { font-weight:400; opacity:.75; margin-left:4px; }
+  .mod-tabs button[aria-pressed="true"] { background:var(--c); color:#fff; }
   .group { margin-bottom:34px; }
   .group-head {
     display:flex; align-items:baseline; gap:10px; padding:0 4px 8px;
@@ -84,16 +92,30 @@ permalink: /project/
     return found;
   }
 
-  const groups = new Map();  // 최근 글이 먼저 오므로 최근 모듈부터 쌓인다
+  const byName = new Map();
   projects.forEach(p => {
     const m = moduleOf(p);
-    if (!groups.has(m.name)) groups.set(m.name, { m, items: [] });
-    groups.get(m.name).items.push(p);
+    if (!byName.has(m.name)) byName.set(m.name, { m, items: [] });
+    byName.get(m.name).items.push(p);
   });
+  // 탭 순서: MODULE 1부터, 시작일 없는 module: 묶음(개인 프로젝트)은 맨 뒤 — 홈 project 목록과 같다
+  const order = m => m.start || (m === PRE_MODULE ? '' : '~');
+  const groups = [...byName.values()].sort((a, b) => order(a.m) < order(b.m) ? -1 : order(a.m) > order(b.m) ? 1 : 0);
 
   document.getElementById('project-count').textContent = '프로젝트 결과물 ' + projects.length + '개를 모듈별로 모았어요.';
-  document.getElementById('projects').innerHTML = !projects.length ? '<p class="empty-msg">아직 프로젝트 결과물이 없습니다.</p>' :
-    [...groups.values()].map(({ m, items }) =>
+  const box = document.getElementById('projects');
+  if (!projects.length) { box.innerHTML = '<p class="empty-msg">아직 프로젝트 결과물이 없습니다.</p>'; return; }
+
+  // #m=2 처럼 몇 번째 탭인지 주소에 남겨 새로고침 · 뒤로가기 · 링크 공유가 되게 한다
+  function render() {
+    const asked = Number((location.hash.match(/^#m=(\d+)$/) || [])[1]) || 1;
+    const tab = Math.min(Math.max(1, asked), groups.length);
+    const { m, items } = groups[tab - 1];
+    box.innerHTML =
+      '<div class="mod-tabs">' + groups.map((g, i) =>
+        '<button type="button" data-tab="' + (i + 1) + '" aria-pressed="' + (i + 1 === tab) + '" style="--c:' + g.m.color + ';">' +
+          escapeHtml(g.m.name) + '<span>' + g.items.length + '</span></button>'
+      ).join('') + '</div>' +
       '<div class="group" style="--c:' + m.color + ';">' +
         '<div class="group-head"><span class="group-name">' + escapeHtml(m.name) + '</span>' +
           (m.start ? '<span>' + dot(m.start.slice(5)) + ' ~ ' + dot(m.end.slice(5)) + '</span>' : '') +
@@ -107,8 +129,14 @@ permalink: /project/
             '</div>' +
           '</div></li>'
         ).join('') + '</ul>' +
-      '</div>'
-    ).join('');
+      '</div>';
+  }
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) location.hash = 'm=' + b.dataset.tab;
+  });
+  window.addEventListener('hashchange', render);
+  render();
 })();
 </script>
 </body>
