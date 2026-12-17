@@ -79,6 +79,17 @@ title: 양다연 학습 BLOG
   .card-title { font-size:46px; font-weight:800; line-height:.92; letter-spacing:-0.05em; }
   .card-desc { font-size:12px; line-height:1.5; opacity:.8; }
 
+  .sub-label { margin-top:36px; font-size:22px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip {
+    display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border:1px solid #555; border-radius:999px;
+    background:#fff; color:#111; font:inherit; font-size:14px; cursor:pointer; transition:background .15s, color .15s;
+  }
+  .chip span { font-size:11px; color:#888; }
+  .chip:hover, .chip.active { background:#111; color:#fff; }
+  .chip:hover span, .chip.active span { color:#bbb; }
+  .chip:focus-visible { outline:3px solid #888; outline-offset:2px; }
+
   #group-list { display:none; margin-top:28px; }
   #group-list.show { display:block; }
   .list-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
@@ -179,6 +190,9 @@ title: 양다연 학습 BLOG
         <span class="card-desc"><b id="count-blog">-</b>편<br>배운 개념과<br>기술 정리</span>
       </button>
     </div>
+
+    <p class="label sub-label">(categories)</p>
+    <div class="chips" id="cat-chips"></div>
 
     <div id="group-list" aria-live="polite">
       <div class="list-head">
@@ -397,18 +411,32 @@ title: 양다연 학습 BLOG
   const PER_PAGE = 6;
   const pager = document.getElementById('group-pager');
 
-  function show(group, page) {
+  // 카테고리 칩: 영문 → 한글 순 (디자인 바꾸기 전 사이드바와 같은 순서)
+  const catCounts = {};
+  posts.forEach(p => p.categories.forEach(c => { catCounts[c] = (catCounts[c] || 0) + 1; }));
+  document.getElementById('cat-chips').innerHTML = Object.keys(catCounts).sort((a, b) => a.localeCompare(b, 'en')).map(c =>
+    '<button type="button" class="chip" data-value="' + escapeHtml(c) + '">' + escapeHtml(c) + '<span>' + catCounts[c] + '</span></button>'
+  ).join('');
+
+  // type: 'group'(project / tech blog) 또는 'category'
+  function show(type, value, page) {
     document.querySelectorAll('.card').forEach(el => {
-      const on = el.dataset.value === group;
+      const on = type === 'group' && el.dataset.value === value;
       el.classList.toggle('active', on);
       el.setAttribute('aria-pressed', on);
     });
-    if (!GROUPS[group]) { list.classList.remove('show'); return; }
+    document.querySelectorAll('.chip').forEach(el => {
+      const on = type === 'category' && el.dataset.value === value;
+      el.classList.toggle('active', on);
+      el.setAttribute('aria-pressed', on);
+    });
+    const valid = type === 'group' ? !!GROUPS[value] : type === 'category' && !!catCounts[value];
+    if (!valid) { list.classList.remove('show'); return; }
 
-    const matched = posts.filter(p => groupOf(p) === group);
+    const matched = posts.filter(p => type === 'group' ? groupOf(p) === value : p.categories.includes(value));
     const pages = Math.max(1, Math.ceil(matched.length / PER_PAGE));
     page = Math.min(Math.max(1, page || 1), pages);
-    document.getElementById('group-title').textContent = GROUPS[group] + ' (' + matched.length + '편)';
+    document.getElementById('group-title').textContent = (type === 'group' ? GROUPS[value] : value) + ' (' + matched.length + '편)';
     document.getElementById('group-rows').innerHTML = matched.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(p =>
       '<li><a href="' + escapeHtml(p.url) + '">' +
         '<span class="row-date">' + dot(p.date) + '</span>' +
@@ -425,30 +453,35 @@ title: 양다연 학습 BLOG
     list.classList.add('show');
   }
 
-  // #group=project/2 형태로 상태를 남겨 새로고침·뒤로가기·링크 공유가 되게 한다
+  // #group=project/2, #category=Java/2 형태로 상태를 남겨 새로고침·뒤로가기·링크 공유가 되게 한다
   function readHash() {
-    const m = location.hash.match(/^#group=(\w+)(?:\/(\d+))?$/) || [];
-    return { group: m[1] || '', page: Number(m[2]) || 1 };
+    const m = decodeURIComponent(location.hash).match(/^#(group|category)=([^/]+)(?:\/(\d+))?$/) || [];
+    return { type: m[1] || '', value: m[2] || '', page: Number(m[3]) || 1 };
   }
+  const setHash = (type, value, page) => { location.hash = type + '=' + encodeURIComponent(value) + (page > 1 ? '/' + page : ''); };
 
   pager.addEventListener('click', e => {
     const b = e.target.closest('button[data-page]');
-    if (b && !b.disabled) location.hash = 'group=' + readHash().group + '/' + b.dataset.page;
+    const h = readHash();
+    if (b && !b.disabled) setHash(h.type, h.value, Number(b.dataset.page));
   });
 
-  document.querySelector('.posts .cards').addEventListener('click', e => {
-    const card = e.target.closest('.card');
-    if (!card) return;
-    location.hash = card.classList.contains('active') ? 'posts' : 'group=' + card.dataset.value;
+  // 카드·칩: 누르면 목록을 열고, 이미 열린 것을 다시 누르면 닫는다
+  document.getElementById('posts').addEventListener('click', e => {
+    const el = e.target.closest('.card, .chip');
+    if (!el) return;
+    if (el.classList.contains('active')) location.hash = 'posts';
+    else setHash(el.classList.contains('card') ? 'group' : 'category', el.dataset.value, 1);
   });
   document.getElementById('group-close').addEventListener('click', () => { location.hash = 'posts'; });
 
   window.addEventListener('hashchange', () => {
     const h = readHash();
-    show(h.group, h.page);
-    if (h.group) document.getElementById('posts').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    show(h.type, h.value, h.page);
+    if (h.type) document.getElementById('group-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
-  show(readHash().group, readHash().page);
+  const h0 = readHash();
+  show(h0.type, h0.value, h0.page);
 })();
 </script>
 
