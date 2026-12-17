@@ -1,15 +1,15 @@
 {% comment %}상단 메뉴 + 햄버거 메뉴. site-head.html과 함께 쓴다.{% endcomment %}
 {% assign home = '/' | relative_url %}
 <nav>
+  <button type="button" class="menu-btn" id="menu-open" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
   <ul>
     <li><a href="{{ home }}#group=project">Project</a></li>
     <li><a href="{{ home }}#group=blog">Tech blog</a></li>
     <li><a href="{{ home }}#recent">Recent</a></li>
     <li><a href="https://github.com/yang7493" target="_blank" rel="noopener">GitHub</a></li>
   </ul>
-  <button type="button" class="menu-btn" id="menu-open" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
-    <span></span><span></span><span></span>
-  </button>
 </nav>
 
 <div class="menu-overlay" id="menu-overlay" hidden></div>

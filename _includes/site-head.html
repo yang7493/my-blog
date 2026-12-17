@@ -16,7 +16,8 @@
   .inner { padding-left:var(--side); padding-right:var(--side); }
   .label { margin:0 0 18px; font-size:30px; font-weight:300; color:#888; letter-spacing:-0.03em; }
 
-  nav { display:flex; justify-content:space-between; align-items:center; padding:22px var(--side); font-size:13px; }
+  nav { display:flex; align-items:center; gap:20px; padding:22px var(--side); font-size:13px; }
+  nav .menu-btn { margin-left:-8px; } /* 버튼 안쪽 여백만큼 당겨 아래 내용과 왼쪽 줄을 맞춘다 */
   nav ul { display:flex; gap:28px; margin:0; padding:0; list-style:none; }
   nav a { text-decoration:none; }
   nav a:hover { text-decoration:underline; }
@@ -29,11 +30,11 @@
   .menu-btn:hover { background:#eee; }
   .menu-overlay { position:fixed; inset:0; z-index:10; background:rgba(0, 0, 0, .35); }
   .menu {
-    position:fixed; top:0; right:0; bottom:0; z-index:11; width:min(300px, 85vw); padding:22px 28px;
+    position:fixed; top:0; left:0; bottom:0; z-index:11; width:min(300px, 85vw); padding:22px 28px;
     background:#111; color:#fff; overflow-y:auto;
   }
   .menu-close {
-    display:block; margin-left:auto; width:36px; height:36px; border:1px solid #555; border-radius:999px;
+    display:block; width:36px; height:36px; border:1px solid #555; border-radius:999px;
     background:none; color:#fff; font:inherit; cursor:pointer;
   }
   .menu-close:hover { background:#fff; color:#111; }
