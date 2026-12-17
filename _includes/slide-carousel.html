@@ -1,0 +1,78 @@
+{% comment %}
+장표를 가로로 넘겨 보는 카드 캐러셀.
+쓰는 법: {% include slide-carousel.html title="팀 발표" prefix="team" dir="/assets/images/2026-12-10-doraolgae-slides/" slides=page.team_slides %}
+slides: 장표 제목 목록. "앞: 뒤"면 앞은 카드 제목, 뒤는 설명. 이미지는 dir/prefix-01.jpg 순서.
+{% endcomment %}
+{% unless slide_carousel_assets %}{% assign slide_carousel_assets = true %}
+<style>
+.deck { margin: 2.5rem 0; padding: 28px 0 22px; background: #f0f0f1; border-radius: 24px; overflow: hidden; }
+.deck-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 28px 20px; }
+.deck-head h2 { margin: 0; font-size: 2.1rem; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.deck-head h2 span { display: inline-block; margin-left: .25em; font-weight: 300; transform: translateY(.08em); }
+.deck-count { flex: none; display: inline-flex; align-items: center; padding: 7px 16px; border: 1px solid #1a1a1a; border-radius: 999px; font-size: .8rem; color: #1a1a1a; }
+.deck-track { display: flex; gap: 14px; padding: 2px 28px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 28px; scrollbar-width: none; }
+.deck-track::-webkit-scrollbar { display: none; }
+.deck-track:focus-visible { outline: 2px solid #1a1a1a; outline-offset: -2px; }
+.deck-card { flex: 0 0 min(300px, 78%); scroll-snap-align: start; display: flex; flex-direction: column; padding: 12px 12px 14px; background: #fff; border-radius: 18px; }
+.deck-card > a { display: block; border-radius: 12px; overflow: hidden; line-height: 0; }
+.deck-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .35s ease; }
+.deck-card > a:hover img, .deck-card > a:focus-visible img { transform: scale(1.04); }
+.deck-card h3 { margin: 14px 4px 0; font-size: .98rem; font-weight: 500; line-height: 1.35; letter-spacing: -.01em; }
+.deck-card hr { width: 18px; margin: 14px 4px 10px; border: 0; border-top: 1.5px solid #1a1a1a; }
+.deck-card p { margin: 0 4px; font-size: .8rem; line-height: 1.5; color: #555; }
+.deck-card .deck-no { margin: auto 4px 0; padding-top: 14px; }
+.deck-card .deck-no span { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f0f0f1; font-size: .72rem; font-variant-numeric: tabular-nums; }
+.deck-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px 0; }
+.deck-foot button { padding: 4px 6px; border: 0; background: none; font-size: 1.2rem; line-height: 1; color: #1a1a1a; cursor: pointer; }
+.deck-foot button:disabled { color: #b8b8bc; cursor: default; }
+.deck-bar { position: relative; flex: 0 1 160px; height: 2px; background: #d6d6da; }
+.deck-bar i { position: absolute; top: -.5px; left: 0; height: 3px; background: #1a1a1a; }
+@media (max-width: 600px) { .deck-head h2 { font-size: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .deck-card img { transition: none; } }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  document.querySelectorAll('.deck').forEach(function (deck) {
+    var track = deck.querySelector('.deck-track');
+    var prev = deck.querySelector('[data-dir="-1"]'), next = deck.querySelector('[data-dir="1"]');
+    var thumb = deck.querySelector('.deck-bar i');
+    function step() { return deck.querySelector('.deck-card').offsetWidth + 14; }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth;
+      var ratio = Math.min(1, track.clientWidth / track.scrollWidth);
+      thumb.style.width = ratio * 100 + '%';
+      thumb.style.left = (max > 0 ? track.scrollLeft / max : 0) * (1 - ratio) * 100 + '%';
+      prev.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft >= max - 1;
+    }
+    [prev, next].forEach(function (b) {
+      b.addEventListener('click', function () { track.scrollBy({ left: step() * +b.dataset.dir, behavior: smooth }); });
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  });
+});
+</script>
+{% endunless %}
+<section class="deck" aria-label="{{ include.title }} 장표">
+  <div class="deck-head">
+    <h2>{{ include.title }}<span aria-hidden="true">↘</span></h2>
+    <span class="deck-count">{{ include.slides.size }}장</span>
+  </div>
+  <div class="deck-track" tabindex="0" aria-label="{{ include.title }} 장표 목록, 좌우로 넘기기">
+    {% for t in include.slides %}{% capture n %}{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}{% endcapture %}{% capture src %}{{ site.baseurl }}{{ include.dir }}{{ include.prefix }}-{{ n }}.jpg{% endcapture %}{% assign parts = t | split: ': ' %}
+    <article class="deck-card">
+      <a href="{{ src }}" aria-label="{{ include.title }} {{ forloop.index }}장 원본 보기"><img src="{{ src }}" alt="{{ include.title }} {{ forloop.index }}장: {{ t | escape }}" loading="lazy" width="1920" height="1080"></a>
+      <h3>{{ parts[0] | escape }}</h3>
+      <hr>
+      {% if parts.size > 1 %}<p>{{ parts[1] | escape }}</p>{% endif %}
+      <div class="deck-no"><span>{{ n }}</span></div>
+    </article>{% endfor %}
+  </div>
+  <div class="deck-foot">
+    <div><button type="button" data-dir="-1" aria-label="이전 장표">←</button><button type="button" data-dir="1" aria-label="다음 장표">→</button></div>
+    <div class="deck-bar" aria-hidden="true"><i></i></div>
+  </div>
+</section>
