@@ -1,0 +1,51 @@
+{% comment %}메인·월별 조회처럼 테마를 쓰지 않는(layout: null) 페이지가 함께 쓰는 글꼴과 기본 스타일{% endcomment %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  *, *::before, *::after { box-sizing:border-box; }
+  body {
+    margin:0; background:#fbfbfd; color:#111;
+    font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing:antialiased;
+    /* 배경은 화면 끝까지, 내용은 가운데 800px 안에 */
+    --side:max(20px, calc((100% - 800px) / 2));
+  }
+  a { color:inherit; }
+
+  .inner { padding-left:var(--side); padding-right:var(--side); }
+  .label { margin:0 0 18px; font-size:30px; font-weight:300; color:#888; letter-spacing:-0.03em; }
+
+  nav { display:flex; justify-content:space-between; align-items:center; padding:22px var(--side); font-size:13px; }
+  nav ul { display:flex; gap:28px; margin:0; padding:0; list-style:none; }
+  nav a { text-decoration:none; }
+  nav a:hover { text-decoration:underline; }
+
+  .menu-btn {
+    display:flex; flex-direction:column; justify-content:center; gap:5px; width:36px; height:36px; padding:8px;
+    border:0; border-radius:8px; background:none; cursor:pointer;
+  }
+  .menu-btn span { display:block; height:2px; background:#111; border-radius:2px; }
+  .menu-btn:hover { background:#eee; }
+  .menu-overlay { position:fixed; inset:0; z-index:10; background:rgba(0, 0, 0, .35); }
+  .menu {
+    position:fixed; top:0; right:0; bottom:0; z-index:11; width:min(300px, 85vw); padding:22px 28px;
+    background:#111; color:#fff; overflow-y:auto;
+  }
+  .menu-close {
+    display:block; margin-left:auto; width:36px; height:36px; border:1px solid #555; border-radius:999px;
+    background:none; color:#fff; font:inherit; cursor:pointer;
+  }
+  .menu-close:hover { background:#fff; color:#111; }
+  .menu ul { margin:28px 0 0; padding:0; list-style:none; }
+  .menu li + li { border-top:1px solid #333; }
+  .menu a { display:block; padding:16px 0; font-size:26px; font-weight:700; letter-spacing:-0.03em; text-decoration:none; }
+  .menu a:hover { color:#d97757; }
+  .menu-overlay[hidden], .menu[hidden] { display:none; }
+
+  footer { padding:28px var(--side); background:#1b1b1b; color:#888; font-size:12px; }
+
+  @media (max-width: 760px) {
+    nav ul { gap:16px; }
+  }
+</style>

@@ -1,0 +1,200 @@
+---
+layout: null
+title: 월별 조회
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+{% include site-head.html %}
+<title>{{ page.title }} · {{ site.title }}</title>
+<style>
+  .page-head { padding-top:50px; padding-bottom:40px; }
+  .page-head h1 { margin:0 0 8px; font-size:52px; font-weight:700; letter-spacing:-0.04em; }
+  .page-head p { margin:0; font-size:14px; color:#666; }
+
+  .monthly { padding-bottom:70px; }
+  .mwrap { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:28px; align-items:start; }
+
+  .year-box { border:1px solid #555; border-radius:12px; background:#fff; padding:16px; }
+  .year-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .year-head strong { font-size:18px; letter-spacing:-0.02em; }
+  .year-head button {
+    width:32px; height:32px; border:1px solid #111; border-radius:999px; background:#fff;
+    font:inherit; font-size:16px; line-height:1; cursor:pointer;
+  }
+  .year-head button:hover:not(:disabled) { background:#111; color:#fff; }
+  .year-head button:disabled { opacity:.3; cursor:default; }
+
+  .months { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .mcard {
+    display:flex; flex-direction:column; gap:8px; padding:10px; border:1px solid #ccc; border-radius:10px;
+    background:#fff; color:#111; font:inherit; text-align:left; cursor:pointer; transition:background .15s, color .15s;
+  }
+  .mcard:hover { border-color:#111; }
+  .mcard.active { background:#111; border-color:#111; color:#fff; }
+  .mcard.empty { color:#aaa; }
+  .mcard.active.empty { color:#fff; }
+  .mcard:focus-visible { outline:3px solid #d97757; outline-offset:2px; }
+  .mcard-top { display:flex; justify-content:space-between; align-items:baseline; }
+  .mcard-name { font-size:17px; font-weight:800; letter-spacing:-0.03em; }
+  .mcard-count { font-size:11px; opacity:.75; }
+  /* 날짜 칸: 글을 쓴 날은 주황색 */
+  .mini { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; }
+  .mini i { aspect-ratio:1; border-radius:2px; background:#eee; }
+  .mini i.blank { background:none; }
+  .mini i.post { background:#d97757; }
+  .mini i.today { outline:1.5px solid currentColor; }
+  .mcard.active .mini i:not(.blank):not(.post) { background:#333; }
+
+  .month-posts { position:sticky; top:20px; }
+  .mp-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+  .mp-head h2 { margin:0; font-size:26px; letter-spacing:-0.03em; }
+  .mp-head span { font-size:13px; color:#888; }
+  .rows { margin:0; padding:0; list-style:none; }
+  .rows a {
+    display:grid; grid-template-columns:44px minmax(0, 1fr); gap:12px; align-items:baseline;
+    padding:14px 4px; border-bottom:1px solid #ddd; text-decoration:none;
+  }
+  .rows a:hover .row-title { text-decoration:underline; }
+  .row-date { font-size:12px; color:#888; font-variant-numeric:tabular-nums; }
+  .row-title { font-size:15px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+  .row-cat { display:inline-block; margin-top:6px; font-size:11px; font-weight:400; padding:1px 9px; border:1px solid #bbb; border-radius:999px; color:#555; }
+  .empty-msg { padding:24px 4px; color:#888; font-size:14px; border-bottom:1px solid #ddd; }
+
+  @media (max-width: 760px) {
+    .page-head h1 { font-size:40px; }
+    .mwrap { grid-template-columns:minmax(0, 1fr); }
+    .month-posts { position:static; }
+  }
+</style>
+</head>
+<body>
+
+{% include site-nav.html %}
+
+<section class="inner page-head">
+  <h1>월별 조회</h1>
+  <p>달을 누르면 그달에 쓴 글이 오른쪽에 나와요.</p>
+</section>
+
+<section class="inner monthly">
+  <div class="mwrap">
+    <div class="year-box">
+      <div class="year-head">
+        <button type="button" id="year-prev" aria-label="이전 해">‹</button>
+        <strong id="year-title"></strong>
+        <button type="button" id="year-next" aria-label="다음 해">›</button>
+      </div>
+      <div class="months" id="months"></div>
+    </div>
+
+    <div class="month-posts" aria-live="polite">
+      <div class="mp-head">
+        <h2 id="mp-title"></h2>
+        <span id="mp-count"></span>
+      </div>
+      <ul class="rows" id="mp-rows"></ul>
+    </div>
+  </div>
+</section>
+
+<footer>© {{ site.time | date: '%Y' }} 양다연 학습 BLOG</footer>
+
+<script>
+(function () {
+  // POSTS-START (미리보기 스크립트가 이 구간을 실제 데이터로 바꾼다)
+  const posts = [
+    {% for post in site.posts %}
+    {
+      "title": {{ post.title | jsonify }},
+      "url": {{ post.url | relative_url | jsonify }},
+      "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
+      "categories": {{ post.categories | jsonify }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ];
+  // POSTS-END
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  const todayStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+  const byMonth = {};   // '2026-12' -> [글...] (최신순)
+  const postDays = new Set(posts.map(p => p.date));
+  posts.forEach(p => { (byMonth[p.date.slice(0, 7)] = byMonth[p.date.slice(0, 7)] || []).push(p); });
+
+  const years = posts.map(p => Number(p.date.slice(0, 4))).concat(now.getFullYear());
+  const minYear = Math.min(...years), maxYear = Math.max(...years);
+
+  // 처음 고를 달: 주소의 #2026-12, 없으면 이번 달, 이번 달에 글이 없으면 가장 최근 글의 달
+  const thisMonth = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  const latestMonth = posts.length ? posts[0].date.slice(0, 7) : thisMonth;
+  const fromHash = () => (location.hash.match(/^#(\d{4}-\d{2})$/) || [])[1];
+  let selected = fromHash() || (byMonth[thisMonth] ? thisMonth : latestMonth);
+  let year = Number(selected.slice(0, 4));
+
+  function renderYear() {
+    document.getElementById('year-title').textContent = year + '년';
+    document.getElementById('year-prev').disabled = year <= minYear;
+    document.getElementById('year-next').disabled = year >= maxYear;
+
+    let html = '';
+    for (let m = 1; m <= 12; m++) {
+      const key = year + '-' + pad(m);
+      const count = (byMonth[key] || []).length;
+      const firstDay = new Date(year, m - 1, 1).getDay();
+      const days = new Date(year, m, 0).getDate();
+      let cells = '<i class="blank"></i>'.repeat(firstDay);
+      for (let d = 1; d <= days; d++) {
+        const ds = key + '-' + pad(d);
+        cells += '<i class="' + (postDays.has(ds) ? 'post' : '') + (ds === todayStr ? ' today' : '') + '"></i>';
+      }
+      html += '<button type="button" class="mcard' + (count ? '' : ' empty') + (key === selected ? ' active' : '') + '"' +
+                ' data-month="' + key + '" aria-pressed="' + (key === selected) + '" aria-label="' + year + '년 ' + m + '월, 글 ' + count + '편">' +
+                '<span class="mcard-top"><span class="mcard-name">' + m + '월</span><span class="mcard-count">' + count + '편</span></span>' +
+                '<span class="mini" aria-hidden="true">' + cells + '</span>' +
+              '</button>';
+    }
+    document.getElementById('months').innerHTML = html;
+  }
+
+  function renderPosts() {
+    const list = byMonth[selected] || [];
+    document.getElementById('mp-title').textContent = Number(selected.slice(0, 4)) + '년 ' + Number(selected.slice(5)) + '월';
+    document.getElementById('mp-count').textContent = list.length + '편';
+    document.getElementById('mp-rows').innerHTML = list.length
+      ? list.map(p =>
+          '<li><a href="' + escapeHtml(p.url) + '">' +
+            '<span class="row-date">' + p.date.slice(8) + '일</span>' +
+            '<span class="row-title">' + escapeHtml(p.title) +
+              (p.categories.length ? '<br><span class="row-cat">' + escapeHtml(p.categories[0]) + '</span>' : '') +
+            '</span>' +
+          '</a></li>').join('')
+      : '<li class="empty-msg">이 달에는 쓴 글이 없어요.</li>';
+  }
+
+  function select(key) {
+    selected = key;
+    year = Number(key.slice(0, 4));
+    renderYear();
+    renderPosts();
+  }
+
+  document.getElementById('months').addEventListener('click', e => {
+    const card = e.target.closest('.mcard');
+    if (card) location.hash = card.dataset.month;
+  });
+  document.getElementById('year-prev').addEventListener('click', () => { year--; renderYear(); });
+  document.getElementById('year-next').addEventListener('click', () => { year++; renderYear(); });
+  // #2026-12 로 상태를 남겨 새로고침·뒤로가기·링크 공유가 되게 한다
+  window.addEventListener('hashchange', () => { const k = fromHash(); if (k) select(k); });
+
+  select(selected);
+})();
+</script>
+
+</body>
+</html>

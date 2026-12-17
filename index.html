@@ -5,28 +5,9 @@ title: 양다연 학습 BLOG
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include site-head.html %}
 <title>{{ page.title }}</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  *, *::before, *::after { box-sizing:border-box; }
-  body {
-    margin:0; background:#fbfbfd; color:#111;
-    font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    -webkit-font-smoothing:antialiased;
-    /* 배경은 화면 끝까지, 내용은 가운데 800px 안에 */
-    --side:max(20px, calc((100% - 800px) / 2));
-  }
-  a { color:inherit; }
-
-  .inner { padding-left:var(--side); padding-right:var(--side); }
-
-  nav { display:flex; justify-content:space-between; align-items:center; padding:22px var(--side); font-size:13px; }
-  nav ul { display:flex; gap:28px; margin:0; padding:0; list-style:none; }
-  nav a { text-decoration:none; }
-  nav a:hover { text-decoration:underline; }
-
   .hero { display:flex; justify-content:space-between; align-items:center; gap:24px; padding-top:70px; padding-bottom:70px; }
   .hero h1 { margin:0 0 14px; font-size:52px; font-weight:700; letter-spacing:-0.04em; }
   .hero-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -35,7 +16,6 @@ title: 양다연 학습 BLOG
   .pill-black:hover { background:#333; }
   .avatar { width:180px; height:180px; flex:none; border-radius:50%; border:1px solid #111; object-fit:cover; filter:grayscale(1) contrast(1.1); }
 
-  .label { margin:0 0 18px; font-size:30px; font-weight:300; color:#888; letter-spacing:-0.03em; }
 
   .progress { padding-bottom:70px; }
   .bar { height:14px; border:1px solid #d97757; border-radius:999px; overflow:hidden; background:#fff; }
@@ -86,27 +66,6 @@ title: 양다연 학습 BLOG
   #cal-posts a:hover { text-decoration:underline; }
   .cal-hint { margin:18px 0 0; font-size:12px; color:#888; }
 
-  .menu-btn {
-    display:flex; flex-direction:column; justify-content:center; gap:5px; width:36px; height:36px; padding:8px;
-    border:0; border-radius:8px; background:none; cursor:pointer;
-  }
-  .menu-btn span { display:block; height:2px; background:#111; border-radius:2px; }
-  .menu-btn:hover { background:#eee; }
-  .menu-overlay { position:fixed; inset:0; z-index:10; background:rgba(0, 0, 0, .35); }
-  .menu {
-    position:fixed; top:0; right:0; bottom:0; z-index:11; width:min(300px, 85vw); padding:22px 28px;
-    background:#111; color:#fff; overflow-y:auto;
-  }
-  .menu-close {
-    display:block; margin-left:auto; width:36px; height:36px; border:1px solid #555; border-radius:999px;
-    background:none; color:#fff; font:inherit; cursor:pointer;
-  }
-  .menu-close:hover { background:#fff; color:#111; }
-  .menu ul { margin:28px 0 0; padding:0; list-style:none; }
-  .menu li + li { border-top:1px solid #333; }
-  .menu a { display:block; padding:16px 0; font-size:26px; font-weight:700; letter-spacing:-0.03em; text-decoration:none; }
-  .menu a:hover { color:#d97757; }
-  .menu-overlay[hidden], .menu[hidden] { display:none; }
 
   .posts { padding-bottom:70px; }
   .cards { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
@@ -157,10 +116,8 @@ title: 양다연 학습 BLOG
   }
   .dark-card-meta { font-size:12px; opacity:.7; }
 
-  footer { padding:28px var(--side); background:#1b1b1b; color:#888; font-size:12px; }
 
   @media (max-width: 760px) {
-    nav ul { gap:16px; }
     .hero { flex-direction:column-reverse; align-items:flex-start; padding-top:30px; }
     .hero h1 { font-size:40px; }
     .avatar { width:120px; height:120px; }
@@ -175,29 +132,7 @@ title: 양다연 학습 BLOG
 <body>
 
 <div>
-  <nav>
-    <ul>
-      <li><a href="#group=project">Project</a></li>
-      <li><a href="#group=blog">Tech blog</a></li>
-      <li><a href="#recent">Recent</a></li>
-      <li><a href="https://github.com/yang7493" target="_blank" rel="noopener">GitHub</a></li>
-    </ul>
-    <button type="button" class="menu-btn" id="menu-open" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-  <div class="menu-overlay" id="menu-overlay" hidden></div>
-  <aside class="menu" id="menu" aria-label="사이트 메뉴" hidden>
-    <button type="button" class="menu-close" id="menu-close" aria-label="메뉴 닫기">✕</button>
-    <ul>
-      <li><a href="{{ '/' | relative_url }}">Home</a></li>
-      <!-- MENU-START 테마 햄버거 메뉴와 같은 규칙: _data/theme.yml의 navigation_pages 중 title이 있는 페이지 -->
-      {% for path in site.data.theme.navigation_pages %}{% assign my_page = site.pages | where: "path", path | first %}{% if my_page.title %}
-      <li><a href="{{ my_page.url | relative_url }}">{{ my_page.title | escape }}</a></li>{% endif %}{% endfor %}
-      <!-- MENU-END -->
-    </ul>
-  </aside>
+  {% include site-nav.html %}
 
   <section class="inner hero">
     <div>
@@ -456,19 +391,6 @@ title: 양다연 학습 BLOG
   document.getElementById('cal-next').addEventListener('click', () => { current.setMonth(current.getMonth() + 1); renderCalendar(); });
   renderCalendar();
 
-  // ---------- 햄버거 메뉴 ----------
-  const menu = document.getElementById('menu');
-  const overlay = document.getElementById('menu-overlay');
-  const openBtn = document.getElementById('menu-open');
-  function setMenu(open) {
-    menu.hidden = overlay.hidden = !open;
-    openBtn.setAttribute('aria-expanded', open);
-    (open ? document.getElementById('menu-close') : openBtn).focus();
-  }
-  openBtn.addEventListener('click', () => setMenu(true));
-  document.getElementById('menu-close').addEventListener('click', () => setMenu(false));
-  overlay.addEventListener('click', () => setMenu(false));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
 
   // ---------- 글 목록 ----------
   const list = document.getElementById('group-list');

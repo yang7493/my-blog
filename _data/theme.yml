@@ -2,5 +2,5 @@ t:
   home: "🫟학습 BLOG"
 navigation_pages:
   - "project.md"
-  - "월별 조회.md"
+  - "월별 조회.html"
   - "CLAUDE.md"

@@ -1,0 +1,44 @@
+{% comment %}상단 메뉴 + 햄버거 메뉴. site-head.html과 함께 쓴다.{% endcomment %}
+{% assign home = '/' | relative_url %}
+<nav>
+  <ul>
+    <li><a href="{{ home }}#group=project">Project</a></li>
+    <li><a href="{{ home }}#group=blog">Tech blog</a></li>
+    <li><a href="{{ home }}#recent">Recent</a></li>
+    <li><a href="https://github.com/yang7493" target="_blank" rel="noopener">GitHub</a></li>
+  </ul>
+  <button type="button" class="menu-btn" id="menu-open" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="menu-overlay" id="menu-overlay" hidden></div>
+<aside class="menu" id="menu" aria-label="사이트 메뉴" hidden>
+  <button type="button" class="menu-close" id="menu-close" aria-label="메뉴 닫기">✕</button>
+  <ul>
+    <li><a href="{{ home }}">Home</a></li>
+    <!-- MENU-START 테마 햄버거 메뉴와 같은 규칙: _data/theme.yml의 navigation_pages 중 title이 있는 페이지 -->
+    {% for path in site.data.theme.navigation_pages %}{% assign my_page = site.pages | where: "path", path | first %}{% if my_page.title %}
+    <li><a href="{{ my_page.url | relative_url }}">{{ my_page.title | escape }}</a></li>{% endif %}{% endfor %}
+    <!-- MENU-END -->
+  </ul>
+</aside>
+
+<script>
+(function () {
+  const menu = document.getElementById('menu');
+  const overlay = document.getElementById('menu-overlay');
+  const openBtn = document.getElementById('menu-open');
+  function setMenu(open) {
+    menu.hidden = overlay.hidden = !open;
+    openBtn.setAttribute('aria-expanded', open);
+    (open ? document.getElementById('menu-close') : openBtn).focus();
+  }
+  openBtn.addEventListener('click', () => setMenu(true));
+  document.getElementById('menu-close').addEventListener('click', () => setMenu(false));
+  overlay.addEventListener('click', () => setMenu(false));
+  // 같은 페이지 안의 #링크를 눌러도 메뉴가 닫히도록
+  menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+})();
+</script>
