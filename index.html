@@ -111,24 +111,23 @@ title: 양다연 학습 BLOG
 
   .dark { background:#1b1b1b; color:#fff; padding-top:44px; padding-bottom:70px; }
   .dark .label { color:#999; }
-  .dark .cards { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-  .dark-card {
-    display:flex; flex-direction:column; justify-content:space-between; min-height:220px; padding:20px 18px;
+  .site-card {
+    display:flex; align-items:center; justify-content:space-between; gap:24px; padding:28px 26px;
     border:1px solid #777; border-radius:12px; text-decoration:none; transition:background .15s, color .15s;
   }
-  .dark-card:hover { background:#fff; color:#111; }
-  .dark-card-title {
-    font-size:20px; font-weight:700; line-height:1.25; letter-spacing:-0.03em; overflow-wrap:anywhere;
-    display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden;
-  }
-  .dark-card-meta { font-size:12px; opacity:.7; }
+  .site-card:hover { background:#fff; color:#111; }
+  .site-card-title { display:block; font-size:28px; font-weight:700; letter-spacing:-0.03em; }
+  .site-card-desc { display:block; margin:10px 0 18px; font-size:15px; line-height:1.6; opacity:.8; }
+  .site-card-meta { font-size:12px; opacity:.7; }
+  .site-card svg { flex:0 0 auto; width:min(280px, 40%); height:auto; }
+  @media (max-width: 760px) { .site-card { flex-direction:column-reverse; align-items:flex-start; } .site-card svg { width:70%; } }
 
 
   @media (max-width: 760px) {
     .hero { flex-direction:column-reverse; align-items:flex-start; padding-top:30px; }
     .hero h1 { font-size:40px; }
     .avatar { width:120px; height:120px; }
-    .cards, .dark .cards { grid-template-columns:minmax(0, 1fr); }
+    .cards { grid-template-columns:minmax(0, 1fr); }
     .card { min-height:160px; }
     .card-title { font-size:38px; }
     .rows a { grid-template-columns:minmax(0, 1fr); gap:4px; }
@@ -198,9 +197,25 @@ title: 양다연 학습 BLOG
     </div>
   </section>
 
-  <section class="inner dark" id="recent">
-    <p class="label">(recent)</p>
-    <div class="cards" id="recent-cards"></div>
+  <section class="inner dark" id="technique">
+    <p class="label">(technique)</p>
+    <a class="site-card" href="https://github-issue-route.netlify.app/" target="_blank" rel="noopener">
+      <span>
+        <span class="site-card-title">이슈 노선도 ↗</span>
+        <span class="site-card-desc">팀 프로젝트의 GitHub 이슈를 지하철 노선도처럼 보여 준다. 누가 무엇을 맡았고, 어떤 이슈가 막혀 있고, 다음에 무엇을 하면 되는지 한눈에 본다.</span>
+        <span class="site-card-meta">출처: 정주희 · github-issue-route.netlify.app</span>
+      </span>
+      <svg viewBox="0 0 320 70" aria-hidden="true" fill="none" stroke-width="5" stroke-linecap="round">
+        <path d="M5 14 H120 C150 14 150 34 180 34" stroke="#1f5fbf"/>
+        <path d="M5 56 H120 C150 56 150 34 180 34 H310" stroke="#1f9d55"/>
+        <path d="M180 4 V34 C180 52 195 60 215 60 H315" stroke="#f08a24"/>
+        <circle cx="62" cy="14" r="5" fill="#fff" stroke="#1f5fbf" stroke-width="3"/>
+        <circle cx="90" cy="56" r="5" fill="#fff" stroke="#1f9d55" stroke-width="3"/>
+        <circle cx="250" cy="34" r="5" fill="#fff" stroke="#1f5fbf" stroke-width="3"/>
+        <circle cx="270" cy="60" r="5" fill="#fff" stroke="#f08a24" stroke-width="3"/>
+        <circle cx="180" cy="34" r="10" fill="#fff" stroke="#111" stroke-width="5"/>
+      </svg>
+    </a>
   </section>
 
   <footer>© {{ site.time | date: '%Y' }} 양다연 학습 BLOG</footer>
@@ -284,12 +299,6 @@ title: 양다연 학습 BLOG
     document.getElementById('count-' + g).textContent = posts.filter(p => groupOf(p) === g).length;
   });
 
-  document.getElementById('recent-cards').innerHTML = posts.slice(0, 6).map(p =>
-    '<a class="dark-card" href="' + escapeHtml(p.url) + '">' +
-      '<span class="dark-card-title">' + escapeHtml(p.title) + '</span>' +
-      '<span class="dark-card-meta">' + dot(p.date) + (p.categories.length ? ' · ' + escapeHtml(p.categories[0]) : '') + '</span>' +
-    '</a>'
-  ).join('');
 
   // ---------- 달력 ----------
   // 달력에 선으로 표시할 기간 (모듈) — _data/modules.yml
