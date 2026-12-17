@@ -86,6 +86,25 @@ title: 양다연 학습 BLOG
   .list-head h2 { margin:0; font-size:22px; letter-spacing:-0.03em; }
   .close { border:1px solid #111; border-radius:999px; background:#fff; padding:5px 14px; font:inherit; font-size:12px; cursor:pointer; }
   .close:hover { background:#111; color:#fff; }
+  /* project 탭 글: PROJECT 페이지처럼 배포 사이트와 태그를 함께 보여 준다 */
+  .rows li.prow {
+    display:grid; grid-template-columns:90px minmax(0, 1fr); gap:16px; align-items:baseline;
+    padding:14px 4px; border-bottom:1px solid #ddd;
+  }
+  .prow .row-title { display:inline; padding:0; border:0; color:inherit; text-decoration:none; }  /* .rows a 줄 스타일 덮기 */
+  .prow .row-title:hover { text-decoration:underline; }
+  .row-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
+  .prow .row-deploy { display:inline-block; font-size:12px; padding:2px 10px; border:0; border-radius:999px; background:#111; color:#fff; text-decoration:none; }
+  .prow .row-deploy:hover { background:#d97757; }
+  .row-tag { font-size:11px; padding:1px 9px; border:1px solid #bbb; border-radius:999px; color:#555; }
+  .mod-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0; }
+  .mod-tabs:empty { display:none; }
+  .mod-tabs button {
+    border:1px solid var(--c); border-radius:999px; background:#fff; color:var(--c);
+    padding:6px 14px; font:inherit; font-size:12px; font-weight:700; letter-spacing:.3px; cursor:pointer;
+  }
+  .mod-tabs button span { font-weight:400; opacity:.75; margin-left:4px; }
+  .mod-tabs button[aria-pressed="true"] { background:var(--c); color:#fff; }
   .rows { margin:0; padding:0; list-style:none; }
   .rows a {
     display:grid; grid-template-columns:90px minmax(0, 1fr) auto; gap:16px; align-items:baseline;
@@ -192,6 +211,7 @@ title: 양다연 학습 BLOG
         <h2 id="group-title"></h2>
         <button type="button" class="close" id="group-close">닫기 ✕</button>
       </div>
+      <div class="mod-tabs" id="group-tabs"></div>
       <ul class="rows" id="group-rows"></ul>
       <div class="pager" id="group-pager"></div>
     </div>
@@ -281,7 +301,9 @@ title: 양다연 학습 BLOG
       "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
       "categories": {{ post.categories | jsonify }},
       "module": {{ post.module | jsonify }},
-      "tech": {{ post.tech_blog | jsonify }}
+      "tech": {{ post.tech_blog | jsonify }},
+      "deploy": {{ post.deploy_url | jsonify }},
+      "tags": {{ post.tags | jsonify }}
     }{% unless forloop.last %},{% endunless %}
     {% endfor %}
   ];
@@ -415,6 +437,7 @@ title: 양다연 학습 BLOG
   const list = document.getElementById('group-list');
   const PER_PAGE = 6;
   const pager = document.getElementById('group-pager');
+  const tabs = document.getElementById('group-tabs');
 
   // 카테고리별 글 수: 왼쪽 메뉴 카테고리 탭이 여는 #category= 목록에서 쓴다
   const catCounts = {};
@@ -440,7 +463,8 @@ title: 양다연 학습 BLOG
 
     const matched = posts.filter(p => type === 'group' ? inGroup(p, value) : p.categories.includes(value));
     const pages = Math.max(1, Math.ceil(matched.length / PER_PAGE));
-    page = Math.min(Math.max(1, page || 1), pages);
+    const asked = page || 1;  // project 탭 번호는 글 페이지 수와 상관없다
+    page = Math.min(Math.max(1, asked), pages);
     document.getElementById('group-title').textContent = (type === 'group' ? GROUPS[value] : value) + ' (' + matched.length + '편)';
     const row = p =>
       '<li><a href="' + escapeHtml(p.url) + '">' +
@@ -449,7 +473,8 @@ title: 양다연 학습 BLOG
         (p.categories.length ? '<span class="row-cat">' + escapeHtml(p.categories[0]) + '</span>' : '<span></span>') +
       '</a></li>';
 
-    // project는 페이지를 나누지 않고 모듈별로 묶어서 보여준다 (최근 모듈부터)
+    tabs.innerHTML = '';
+    // project는 모듈 탭으로 나눠 한 모듈씩 보여준다 (MODULE 1부터, 개인 프로젝트는 맨 뒤). 주소의 /숫자는 몇 번째 탭인지
     if (type === 'group' && value === 'project') {
       const byModule = new Map();
       const extra = {};  // front matter의 module: 값으로 따로 묶는 글 (예: PERSONAL PROJECT)
@@ -458,13 +483,28 @@ title: 양다연 학습 BLOG
         if (!byModule.has(m)) byModule.set(m, []);
         byModule.get(m).push(p);
       });
-      document.getElementById('group-rows').innerHTML = [...byModule].map(([m, ps]) =>
+      const order = m => m.start || (m === PRE_MODULE ? '' : '~');  // 시작일 없는 module: 묶음은 뒤로
+      const groups = [...byModule].sort((a, b) => order(a[0]) < order(b[0]) ? -1 : order(a[0]) > order(b[0]) ? 1 : 0);
+      const prow = p =>
+        '<li class="prow"><span class="row-date">' + dot(p.date) + '</span><div>' +
+          '<a class="row-title" href="' + escapeHtml(p.url) + '">' + escapeHtml(p.title) + '</a>' +
+          '<div class="row-meta">' +
+            (p.deploy ? '<a class="row-deploy" href="' + escapeHtml(p.deploy) + '" target="_blank" rel="noopener">배포 사이트 ↗</a>' : '') +
+            (p.tags || []).map(t => '<span class="row-tag">' + escapeHtml(t) + '</span>').join('') +
+          '</div>' +
+        '</div></li>';
+      const tab = Math.min(Math.max(1, asked), groups.length);
+      tabs.innerHTML = groups.map(([m, ps], i) =>
+        '<button type="button" data-page="' + (i + 1) + '" aria-pressed="' + (i + 1 === tab) + '" style="--c:' + m.color + ';">' +
+          escapeHtml(m.name) + '<span>' + ps.length + '</span></button>'
+      ).join('');
+      const [m, ps] = groups[tab - 1];
+      document.getElementById('group-rows').innerHTML =
         '<li class="row-group" style="--c:' + m.color + ';">' +
           '<span class="row-group-name">' + escapeHtml(m.name) + '</span>' +
           (m.start ? '<span>' + dot(m.start.slice(5)) + ' ~ ' + dot(m.end.slice(5)) + '</span>' : '') +
           '<span>' + ps.length + '편</span>' +
-        '</li>' + ps.map(row).join('')
-      ).join('');
+        '</li>' + ps.map(prow).join('');
       pager.innerHTML = '';
       list.classList.add('show');
       return;
@@ -486,6 +526,11 @@ title: 양다연 학습 BLOG
     return { type: m[1] || '', value: m[2] || '', page: Number(m[3]) || 1 };
   }
   const setHash = (type, value, page) => { location.hash = type + '=' + encodeURIComponent(value) + (page > 1 ? '/' + page : ''); };
+
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button[data-page]');
+    if (b) setHash('group', 'project', Number(b.dataset.page));
+  });
 
   pager.addEventListener('click', e => {
     const b = e.target.closest('button[data-page]');
