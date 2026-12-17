@@ -3,6 +3,7 @@ layout: post
 title: "모듈 2 프로젝트 GRAVIT 산출물 "
 date: 2026-11-13 09:00:00 +0900
 categories: [Project]
+tech_blog: true
 tags: [spring, jpa, hibernate, performance, react-three-fiber]
 mermaid: true
 deploy_url: https://gravit-showcase.vercel.app/

@@ -3,6 +3,7 @@ layout: post
 title: "동선 짜주는 AI — 팀 프로젝트 문제 정의, 유사 서비스 분석"
 date: 2026-09-07 16:00:00 +0900
 categories: [Project]
+tech_blog: true
 tags: [planning, market-research, ux, team-project, ai]
 mermaid: true
 ---

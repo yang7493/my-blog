@@ -3,6 +3,7 @@ layout: post
 title: "p:nder — 주소만 입력하면 동선을 짜주는 AI 플래너 (팀 프로젝트 결과물)"
 date: 2026-09-22 14:00:00 +0900
 categories: [Project]
+tech_blog: true
 tags: [pinder, ai, nextjs, route-planner, vercel, team-project]
 mermaid: true
 deploy_url: https://pinder-one.vercel.app/
