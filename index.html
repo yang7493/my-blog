@@ -12,17 +12,17 @@ title: 양다연 학습 BLOG
 <style>
   *, *::before, *::after { box-sizing:border-box; }
   body {
-    margin:0; padding:24px 24px 48px; background:#2f2f2f; color:#111;
+    margin:0; background:#fbfbfd; color:#111;
     font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing:antialiased;
+    /* 배경은 화면 끝까지, 내용은 가운데 800px 안에 */
+    --side:max(20px, calc((100% - 800px) / 2));
   }
   a { color:inherit; }
-  .corner { color:#eee; font-size:12px; line-height:1.3; margin-bottom:28px; }
 
-  .panel { max-width:1080px; margin:0 auto; background:#fbfbfd; border-radius:18px; overflow:hidden; }
-  .inner { padding:0 13%; }
+  .inner { padding-left:var(--side); padding-right:var(--side); }
 
-  nav { display:flex; justify-content:space-between; align-items:center; padding:22px 20px; font-size:13px; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:22px var(--side); font-size:13px; }
   nav ul { display:flex; gap:28px; margin:0; padding:0; list-style:none; }
   nav a { text-decoration:none; }
   nav a:hover { text-decoration:underline; }
@@ -68,7 +68,7 @@ title: 양다연 학습 BLOG
   }
   .rows a:hover .row-title { text-decoration:underline; }
   .row-date { font-size:12px; color:#888; font-variant-numeric:tabular-nums; }
-  .row-title { font-size:15px; font-weight:600; line-height:1.4; }
+  .row-title { font-size:15px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
   .row-cat { font-size:11px; padding:2px 10px; border:1px solid #bbb; border-radius:999px; color:#555; white-space:nowrap; }
   .pager { display:flex; justify-content:center; gap:6px; margin-top:20px; flex-wrap:wrap; }
   .pager button {
@@ -87,16 +87,14 @@ title: 양다연 학습 BLOG
   }
   .dark-card:hover { background:#fff; color:#111; }
   .dark-card-title {
-    font-size:20px; font-weight:700; line-height:1.25; letter-spacing:-0.03em;
+    font-size:20px; font-weight:700; line-height:1.25; letter-spacing:-0.03em; overflow-wrap:anywhere;
     display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden;
   }
   .dark-card-meta { font-size:12px; opacity:.7; }
 
-  footer { padding:28px 20px; background:#1b1b1b; color:#888; font-size:12px; }
+  footer { padding:28px var(--side); background:#1b1b1b; color:#888; font-size:12px; }
 
   @media (max-width: 760px) {
-    body { padding:12px 12px 32px; }
-    .inner { padding:0 20px; }
     nav ul { gap:16px; }
     .hero { flex-direction:column-reverse; align-items:flex-start; padding-top:30px; }
     .hero h1 { font-size:40px; }
@@ -110,9 +108,7 @@ title: 양다연 학습 BLOG
 </head>
 <body>
 
-<div class="corner">tech blog<br>@yang7493</div>
-
-<div class="panel">
+<div>
   <nav>
     <ul>
       <li><a href="#group=project">Project</a></li>
