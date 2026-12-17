@@ -57,7 +57,14 @@
   .menu-cat:hover .cat-pop, .menu-cat:focus-within .cat-pop { visibility:visible; clip-path:inset(0 -40px -40px 0); transition:clip-path .2s ease-out; }
   .cat-box { width:210px; background:#f3f3f5; border-radius:0 14px 14px 14px; box-shadow:8px 12px 24px rgba(0, 0, 0, .06); }
   .cat-box > p { margin:0; padding:14px 18px 6px; font-size:12px; font-weight:700; color:#888; }
-  .cat-box > ul { max-height:calc(100vh - 140px); overflow-y:auto; margin:0; padding:4px 8px 10px; list-style:none; }
+  .cat-box > ul { max-height:calc(100vh - 140px); overflow-y:auto; overscroll-behavior:contain; margin:0; padding:4px 8px 10px; list-style:none; }
+  /* 스크롤바: 위아래 화살표와 흰 바탕 없이 얇은 회색 바만 */
+  .cat-box > ul::-webkit-scrollbar { width:6px; }
+  .cat-box > ul::-webkit-scrollbar-track { background:transparent; }
+  .cat-box > ul::-webkit-scrollbar-thumb { background:#c4c4c8; border-radius:999px; }
+  .cat-box > ul::-webkit-scrollbar-thumb:hover { background:#9a9aa0; }
+  .cat-box > ul::-webkit-scrollbar-button { display:none; width:0; height:0; }
+  @supports (-moz-appearance:none) { .cat-box > ul { scrollbar-width:thin; scrollbar-color:#c4c4c8 transparent; } }
   .cat-pop a {
     display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px;
     font-size:14px; font-weight:600; color:#111; text-decoration:none;

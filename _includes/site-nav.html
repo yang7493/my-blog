@@ -50,10 +50,27 @@
   // 카테고리를 누르면 포커스를 풀어 목록이 닫히게 (같은 페이지 안 #이동일 때)
   document.getElementById('cat-pop').addEventListener('click', e => { const a = e.target.closest('a'); if (a) a.blur(); });
 
+  // 펼침 목록이 화면 아래로 넘치지 않게: 열 때마다 화면 바닥까지 남은 높이로 줄이고 나머지는 스크롤
+  document.querySelectorAll('.menu-cat').forEach(li => {
+    const fit = () => li.querySelectorAll('.cat-box > ul').forEach(ul => {
+      ul.style.maxHeight = Math.max(120, innerHeight - ul.getBoundingClientRect().top - 16) + 'px';
+    });
+    li.addEventListener('mouseenter', fit);
+    li.addEventListener('focusin', fit);
+  });
+
   // 검색: search.json(제목 + 본문)을 처음 쓸 때 한 번 받아 두고, 띄어쓴 단어가 모두 들어간 글을 찾는다 (제목에 있으면 위로)
   const input = document.getElementById('search-input');
   const out = document.getElementById('search-results');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 한글로 쳐도 영어로 쓴 글이 나오게 (반대도): 한 줄이 같은 말 묶음
+  const SAME = [
+    ['스프링', 'spring'], ['자바', 'java'], ['자바스크립트', 'javascript'], ['리액트', 'react'],
+    ['깃', 'git'], ['깃허브', 'github'], ['데이터베이스', 'database', 'db'], ['배포', 'deploy'],
+    ['프론트엔드', 'frontend'], ['백엔드', 'backend'], ['알고리즘', 'algorithm'], ['서블릿', 'servlet'],
+    ['트랜잭션', 'transaction'], ['이벤트', 'event'], ['컨트롤러', 'controller'], ['리포지토리', 'repository'],
+  ];
+  const variants = w => [w].concat(...SAME.filter(g => g.includes(w)).map(g => g.filter(x => x !== w)));
   let data;
   const load = () => data = data || fetch(input.dataset.src).then(r => r.json()).catch(() => { data = null; return []; });
   document.querySelector('.menu-search > button').addEventListener('click', () => input.focus());
@@ -68,13 +85,16 @@
     if (!words.length) { out.innerHTML = ''; return; }
     const posts = await load();
     if (input.value !== q) return;  // 받는 사이 더 친 글자가 있으면 그쪽 결과만 보여준다
+    const groups = words.map(variants);  // 단어마다 [그 단어, 같은 말...] 중 하나만 있으면 된다
+    const has = (s, g) => g.some(v => s.includes(v));
     const hits = posts
       .map(p => ({ p, title: p.title.toLowerCase(), text: (p.title + ' ' + p.content).toLowerCase() }))
-      .filter(h => words.every(w => h.text.includes(w)))
-      .sort((a, b) => words.filter(w => b.title.includes(w)).length - words.filter(w => a.title.includes(w)).length);
+      .filter(h => groups.every(g => has(h.text, g)))
+      .sort((a, b) => groups.filter(g => has(b.title, g)).length - groups.filter(g => has(a.title, g)).length);
     out.innerHTML = !hits.length ? '<li class="search-empty">검색 결과가 없어요.</li>' :
       hits.slice(0, 8).map(({ p }) => {
-        const i = p.content.toLowerCase().indexOf(words[0]);
+        const lower = p.content.toLowerCase();
+        const i = groups[0].map(v => lower.indexOf(v)).find(n => n >= 0) ?? -1;
         const snip = i < 0 ? '' : (i > 20 ? '…' : '') + p.content.slice(Math.max(0, i - 20), i + 50) + '…';
         return '<li><a href="' + esc(p.url) + '"><strong>' + esc(p.title) + '</strong><small>' + esc(p.date.replace(/-/g, '.')) + (snip ? ' · ' + esc(snip) : '') + '</small></a></li>';
       }).join('') + (hits.length > 8 ? '<li class="search-empty">외 ' + (hits.length - 8) + '개 더 있어요. 단어를 더 넣어 보세요.</li>' : '');
