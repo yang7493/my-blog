@@ -194,10 +194,12 @@ title: 월별 조회
       : '<li class="empty-msg">이 달에는 쓴 글이 없어요.</li>';
 
     const btn = (label, p, extra) => '<button type="button" data-page="' + p + '"' + (extra || '') + '>' + label + '</button>';
+    // 번호는 지금 페이지를 가운데 두고 5개까지만, 화살표는 맨 앞·맨 뒤로
+    const first = Math.max(1, Math.min(page - 2, pages - 4));
     document.getElementById('mp-pager').innerHTML = pages < 2 ? '' :
-      btn('‹ 이전', page - 1, page === 1 ? ' disabled' : '') +
-      Array.from({ length: pages }, (_, i) => btn(i + 1, i + 1, i + 1 === page ? ' aria-current="page"' : '')).join('') +
-      btn('다음 ›', page + 1, page === pages ? ' disabled' : '');
+      btn('«', 1, ' aria-label="맨 앞 페이지"' + (page === 1 ? ' disabled' : '')) +
+      Array.from({ length: Math.min(5, pages) }, (_, i) => first + i).map(n => btn(n, n, n === page ? ' aria-current="page"' : '')).join('') +
+      btn('»', pages, ' aria-label="맨 뒤 페이지"' + (page === pages ? ' disabled' : ''));
   }
 
   function select(key, p) {
